@@ -1,0 +1,43 @@
+name: testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      atualizar_fotos:
+        description: 'Regerar as fotos de referência neste runner e publicá-las como artefato'
+        type: boolean
+        default: false
+
+jobs:
+  jornadas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Rodar as jornadas
+        if: ${{ !inputs.atualizar_fotos }}
+        run: npm test
+      - name: Regerar as fotos de referência
+        if: ${{ inputs.atualizar_fotos }}
+        run: npx playwright test --update-snapshots
+      - name: Publicar as fotos regeradas
+        if: ${{ inputs.atualizar_fotos }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-de-referencia
+          path: testes/fotos
+      - name: Publicar o relatório da falha
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-dos-testes
+          path: test-results

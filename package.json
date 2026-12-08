@@ -1,0 +1,17 @@
+{
+  "name": "dirt-line",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dirt Line: testes de comportamento no navegador",
+  "scripts": {
+    "test": "playwright test",
+    "quebrar": "node testes/suporte/quebrar.js",
+    "gravar": "node testes/suporte/gravar.js",
+    "fotos": "playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "peerjs": "1.5.5",
+    "three": "0.128.0"
+  }
+}
