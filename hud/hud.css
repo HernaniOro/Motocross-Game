@@ -3,8 +3,7 @@
   background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(0,0,0,0) 42%,rgba(10,7,5,.44) 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease;z-index:6}
 #hud.on{opacity:1}
-.panel{background:linear-gradient(135deg,rgba(30,23,20,.88),var(--carbon));border:1px solid var(--edge);
-  border-left:4px solid var(--hivis);clip-path:var(--cut);backdrop-filter:blur(6px)}
+.panel{backdrop-filter:blur(6px)}
 
 #timing{position:absolute;top:14px;left:14px;padding:10px 20px 12px 14px;min-width:200px}
 #timing .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
@@ -32,8 +31,6 @@
 /* painel por jogador (tela dividida) */
 #phuds{position:absolute;inset:0;pointer-events:none}
 .phud{position:absolute;left:14px;display:flex;align-items:center;gap:9px;padding:6px 16px 6px 11px;
-  background:linear-gradient(135deg,rgba(30,23,20,.88),var(--carbon));border:1px solid var(--edge);
-  border-left:4px solid var(--hivis);clip-path:var(--cut);
   font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em}
 .phud .tag{padding:2px 8px;color:#14100e;font-size:11px;font-weight:800;border-radius:2px;
   clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
@@ -71,6 +68,7 @@ body.split #hud::after{content:'';position:absolute;left:0;right:0;top:50%;heigh
 body.touch #keys{display:none}
 body.touch #mapwrap{left:auto;right:14px;top:14px;bottom:auto;width:112px;height:112px}
 body.touch #map{width:96px;height:96px;min-width:96px;min-height:96px}
+@media (orientation:landscape){ body.touch #mapwrap{right:124px} }
 body.touch #plate{right:calc(50% - 52px);bottom:12px;width:104px;height:104px}
 body.touch #kmh{font-size:32px}
 body.touch #plate .unit{margin-top:2px}

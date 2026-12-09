@@ -56,7 +56,7 @@ function updateHUD(dt){
     $lap.textContent=Math.max(1,S.crossings)+'/'+RACE.laps;
     $pos.textContent=(ORD[S.place]||'-')+' de '+riders.length;
     const g=clamp(Math.floor(Math.abs(S.speed)/GEARSPD),0,5);
-    $plate.style.setProperty('--v',clamp(Math.abs(S.speed)/(GEARSPD*6),0,1).toFixed(3));
+    $plate.style.setProperty('--v',clamp(Math.abs(S.speed)/MAXSPD,0,1).toFixed(3));
     for(let i=0;i<6;i++)$bars[i].className=i<=g?'on':'';
     if(!S.grounded&&S.airTime>0.25){
       $airbox.classList.add('on');$airT.textContent=S.airTime.toFixed(1)+'s';

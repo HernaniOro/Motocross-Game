@@ -10,5 +10,5 @@ body.touch #touch{display:block}
 #tR{left:104px;bottom:104px;width:74px;height:74px}
 #tGas{right:18px;bottom:150px;width:88px;height:88px;border-color:var(--hivis);color:var(--hivis)}
 #tBrk{right:22px;bottom:52px;width:74px;height:74px;font-size:13px;letter-spacing:.1em;border-color:var(--red);color:#ff8a70}
-#tGas:active,#tGas.on,#tBrk:active,#tBrk.on{color:#14100e}
+#tGas:active,#tGas.on{color:#14100e}
 #tBrk:active,#tBrk.on{background:var(--red);border-color:#ff8a70;box-shadow:0 0 16px rgba(210,59,34,.55);color:var(--chalk)}
