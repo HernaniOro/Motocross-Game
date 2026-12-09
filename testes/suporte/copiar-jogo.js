@@ -13,16 +13,16 @@ function copiarJogo(destino) {
   return destino;
 }
 
-function arquivosJs(destino) {
+function arquivosDoJogo(destino) {
   const achados = [];
   (function varrer(d) {
     fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
       const p = path.join(d, e.name);
       if (e.isDirectory()) varrer(p);
-      else if (p.endsWith('.js')) achados.push(p);
+      else if (p.endsWith('.js') || p.endsWith('.css')) achados.push(p);
     });
   })(destino);
   return achados;
 }
 
-module.exports = { copiarJogo, arquivosJs };
+module.exports = { copiarJogo, arquivosDoJogo };
