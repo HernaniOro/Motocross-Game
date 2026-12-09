@@ -1,11 +1,16 @@
 /* ---------- touch ---------- */
 #touch{position:fixed;inset:0;display:none;pointer-events:none;z-index:7}
 body.touch #touch{display:block}
-.tbtn{position:absolute;pointer-events:auto;background:rgba(244,240,230,.1);border:2px solid rgba(244,240,230,.35);
+.tbtn{position:absolute;pointer-events:auto;background:radial-gradient(circle at 50% 35%,rgba(60,46,40,.78),rgba(16,12,11,.78));
+  border:2px solid rgba(244,240,230,.4);box-shadow:0 4px 12px rgba(0,0,0,.5);
   color:var(--chalk);border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:22px;font-weight:800;user-select:none}
-.tbtn:active,.tbtn.on{background:var(--hivis);color:#14100e;border-color:var(--hivis)}
+.tbtn:active,.tbtn.on{background:var(--hivis);color:#14100e;border-color:#fff3a0;box-shadow:0 0 16px rgba(242,208,36,.55)}
 #tL{left:18px;bottom:104px;width:74px;height:74px}
 #tR{left:104px;bottom:104px;width:74px;height:74px}
-#tGas{right:18px;bottom:150px;width:88px;height:88px}
-#tBrk{right:22px;bottom:52px;width:74px;height:74px;font-size:13px;letter-spacing:.1em}
+#tGas{right:18px;bottom:150px;width:88px;height:88px;border-color:var(--hivis);color:var(--hivis)}
+#tBrk{right:22px;bottom:52px;width:74px;height:74px;font-size:13px;letter-spacing:.1em;border-color:var(--red);color:#ff8a70}
+#tGas:active,#tGas.on{color:#14100e}
+#tBrk:active,#tBrk.on{background:var(--red);border-color:#ff8a70;box-shadow:0 0 16px rgba(210,59,34,.55);color:var(--chalk)}
+/* em paisagem o mapa saiu do canto de baixo, então a direção desce e não cobre o painel de tempos */
+@media (orientation:landscape){ #tL,#tR{bottom:24px} }

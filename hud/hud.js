@@ -4,7 +4,7 @@
 const el=id=>document.getElementById(id);
 const $kmh=el('kmh'),$cur=el('curTime'),$best=el('bestTime'),$lap=el('lapNum'),
       $pos=el('posNum'),$airbox=el('airbox'),$airT=el('airT'),$toast=el('toast'),
-      $bars=el('gearbar').children;
+      $bars=el('gearbar').children,$plate=el('plate');
 function fmt(t){
   if(t===null||t===undefined)return '--:--.--';
   const m=Math.floor(t/60),s=t-m*60;
@@ -56,6 +56,7 @@ function updateHUD(dt){
     $lap.textContent=Math.max(1,S.crossings)+'/'+RACE.laps;
     $pos.textContent=(ORD[S.place]||'-')+' de '+riders.length;
     const g=clamp(Math.floor(Math.abs(S.speed)/GEARSPD),0,5);
+    $plate.style.setProperty('--v',clamp(Math.abs(S.speed)/MAXSPD,0,1).toFixed(3));
     for(let i=0;i<6;i++)$bars[i].className=i<=g?'on':'';
     if(!S.grounded&&S.airTime>0.25){
       $airbox.classList.add('on');$airT.textContent=S.airTime.toFixed(1)+'s';
@@ -90,14 +91,19 @@ function buildMapPath(){
   path.closePath();
   mapBg=document.createElement('canvas');mapBg.width=264;mapBg.height=264;
   const g=mapBg.getContext('2d');
-  g.strokeStyle='rgba(244,240,230,.18)';g.lineWidth=13;g.stroke(path);
-  g.strokeStyle='#A5642E';g.lineWidth=7;g.stroke(path);
-  g.fillStyle='#F2D024';
+  g.lineJoin='round';g.lineCap='round';
+  g.strokeStyle='rgba(8,6,5,.85)';g.lineWidth=15;g.stroke(path);
+  g.strokeStyle='rgba(244,240,230,.28)';g.lineWidth=12;g.stroke(path);
+  g.strokeStyle='#A5642E';g.lineWidth=8;g.stroke(path);
+  g.strokeStyle='rgba(255,214,150,.5)';g.lineWidth=1.5;g.setLineDash([5,6]);g.stroke(path);g.setLineDash([]);
+  g.fillStyle='#F2D024';g.strokeStyle='#14100e';g.lineWidth=1.5;
   features.forEach(f=>{
-    const p=P[f.i0];g.beginPath();g.arc(132+p.x*mapScale,132+p.z*mapScale,4.5,0,TAU);g.fill();
+    const p=P[f.i0];g.beginPath();g.arc(132+p.x*mapScale,132+p.z*mapScale,4.5,0,TAU);g.fill();g.stroke();
   });
-  const p0=P[0];g.fillStyle='#F4F0E6';
-  g.fillRect(132+p0.x*mapScale-5,132+p0.z*mapScale-5,10,10);
+  const p0=P[0],sx=132+p0.x*mapScale-6,sy=132+p0.z*mapScale-6;
+  g.fillStyle='#F4F0E6';g.fillRect(sx,sy,12,12);
+  g.fillStyle='#14100e';
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++)if((a+b)%2===0)g.fillRect(sx+a*4,sy+b*4,4,4);
 }
 function drawMap(){
   if(humans.length>1)return;
@@ -110,10 +116,10 @@ function drawMap(){
       mx.save();mx.translate(bx,by);mx.rotate(-r.yaw+Math.PI);
       mx.fillStyle='#'+r.color.toString(16).padStart(6,'0');
       mx.beginPath();mx.moveTo(0,-10);mx.lineTo(7,8);mx.lineTo(0,4);mx.lineTo(-7,8);
-      mx.closePath();mx.fill();mx.restore();
+      mx.closePath();mx.fill();mx.lineJoin='round';mx.strokeStyle='#F4F0E6';mx.lineWidth=1.5;mx.stroke();mx.restore();
     } else {
       mx.fillStyle='rgba(244,240,230,.75)';
-      mx.beginPath();mx.arc(bx,by,3.6,0,TAU);mx.fill();
+      mx.beginPath();mx.arc(bx,by,3.6,0,TAU);mx.fill();mx.strokeStyle='rgba(8,6,5,.8)';mx.lineWidth=1;mx.stroke();
     }
   });
 }

@@ -3,31 +3,37 @@
   background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(0,0,0,0) 42%,rgba(10,7,5,.44) 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease;z-index:6}
 #hud.on{opacity:1}
-.panel{background:rgba(18,12,10,.72);border:1px solid rgba(244,240,230,.14);backdrop-filter:blur(6px)}
+.panel{backdrop-filter:blur(6px)}
 
-#timing{position:absolute;top:14px;left:14px;padding:10px 14px 12px;min-width:186px}
+#timing{position:absolute;top:14px;left:14px;padding:10px 20px 12px 14px;min-width:200px}
 #timing .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
 .lbl{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,240,230,.55)}
-#curTime{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em;margin:4px 0 8px}
+#curTime{font-family:var(--mono);font-size:36px;font-weight:700;line-height:1;letter-spacing:-.02em;margin:6px 0 8px;
+  padding:4px 0;border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);font-variant-numeric:tabular-nums}
 #bestTime{font-family:var(--mono);font-size:15px;color:var(--hivis);font-weight:700}
-#lapNum{font-family:var(--mono);font-size:15px;font-weight:700}
+#lapNum,#posNum{font-family:var(--mono);font-size:15px;font-weight:700}
 
-/* number plate speedo */
-#plate{position:absolute;right:16px;bottom:16px;width:132px;height:112px;background:var(--hivis);
-  border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.35), inset 0 0 0 4px rgba(0,0,0,.85);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#14100e}
-#kmh{font-family:var(--mono);font-size:44px;font-weight:800;line-height:.9;letter-spacing:-.04em}
-#plate .unit{font-size:9px;letter-spacing:.3em;font-weight:800;margin-top:4px}
-#gearbar{display:flex;gap:3px;margin-top:8px}
-#gearbar i{width:9px;height:5px;background:rgba(0,0,0,.2);border-radius:1px}
-#gearbar i.on{background:#14100e}
+/* speedometer: dial with a ring that fills with speed (--v from 0 to 1) */
+#plate{position:absolute;right:16px;bottom:16px;width:136px;height:136px;border-radius:50%;--v:0;
+  background:radial-gradient(circle at 50% 40%,#2a201c 0%,#120d0b 72%);
+  box-shadow:0 6px 18px rgba(0,0,0,.55), inset 0 0 0 2px rgba(244,240,230,.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--chalk)}
+#plate::before{content:'';position:absolute;inset:5px;border-radius:50%;
+  background:conic-gradient(from 225deg,var(--hivis) 0deg,#e8932a calc(var(--v)*270deg),rgba(244,240,230,.12) calc(var(--v)*270deg) 270deg,transparent 270deg);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%)}
+#kmh{position:relative;font-family:var(--mono);font-size:42px;font-weight:800;line-height:.9;letter-spacing:-.04em;
+  margin-top:6px;font-variant-numeric:tabular-nums}
+#plate .unit{position:relative;font-size:9px;letter-spacing:.3em;font-weight:800;margin-top:4px;color:var(--hivis)}
+#gearbar{position:relative;display:flex;gap:3px;margin-top:8px}
+#gearbar i{width:9px;height:5px;background:rgba(244,240,230,.18);border-radius:1px;transform:skewX(-20deg)}
+#gearbar i.on{background:var(--hivis)}
 
 /* painel por jogador (tela dividida) */
 #phuds{position:absolute;inset:0;pointer-events:none}
-.phud{position:absolute;left:14px;display:flex;align-items:center;gap:9px;padding:6px 11px;
-  background:rgba(18,12,10,.74);border:1px solid rgba(244,240,230,.14);
+.phud{position:absolute;left:14px;display:flex;align-items:center;gap:9px;padding:6px 16px 6px 11px;
   font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em}
-.phud .tag{padding:2px 7px;color:#14100e;font-size:11px;font-weight:800;border-radius:2px}
+.phud .tag{padding:2px 8px;color:#14100e;font-size:11px;font-weight:800;border-radius:2px;
+  clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
 .phud .big{font-size:17px}
 body.split #timing,body.split #plate,body.split #mapwrap,body.split #keys,body.split #airbox{display:none}
 body.split #hud::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;
@@ -43,17 +49,31 @@ body.split #hud::after{content:'';position:absolute;left:0;right:0;top:50%;heigh
   transition:opacity .2s, transform .2s;text-shadow:0 4px 14px rgba(0,0,0,.7)}
 #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
-#mapwrap{position:absolute;left:14px;bottom:16px;padding:8px}
-#mapwrap{width:148px;height:148px}
+#mapwrap{position:absolute;left:14px;bottom:16px;padding:8px;width:148px;height:148px}
 #map{display:block;width:132px;height:132px;min-width:132px;min-height:132px}
 
 #keys{position:absolute;right:16px;top:16px;text-align:right;font-size:10px;line-height:1.9;
-  letter-spacing:.12em;text-transform:uppercase;color:rgba(244,240,230,.5)}
-#keys b{color:var(--chalk);font-weight:700}
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(244,240,230,.62);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#keys b{color:var(--hivis);font-weight:700}
 
 #diag{position:absolute;left:14px;top:14px;padding:8px 10px;font-family:var(--mono);font-size:11px;
   line-height:1.6;display:none;white-space:pre}
 #diag.on{display:block}
 
-@media (max-width:560px){ #keys{display:none} #plate{width:104px;height:90px} #kmh{font-size:34px}
+@media (max-width:560px){ #keys{display:none} #plate{width:104px;height:104px} #kmh{font-size:32px}
+#plate .unit{margin-top:2px} #gearbar{margin-top:5px}
 #mapwrap{width:112px;height:112px} #map{width:96px;height:96px;min-width:96px;min-height:96px} }
+
+/* com botões de toque, nada do HUD fica embaixo dos dedos: velocímetro ao centro; mapa no canto de cima em retrato e,
+   em paisagem, à esquerda da coluna GÁS/FREIO (right:124px = right 18 + largura 88 de #tGas + folga, em controles.css);
+   relógio compacto para o painel de tempos não descer sobre ◀ ▶ */
+body.touch #keys{display:none}
+body.touch #mapwrap{left:auto;right:14px;top:14px;bottom:auto;width:112px;height:112px}
+body.touch #map{width:96px;height:96px;min-width:96px;min-height:96px}
+@media (orientation:landscape){ body.touch #mapwrap{right:124px} }
+body.touch #plate{right:calc(50% - 52px);bottom:12px;width:104px;height:104px}
+body.touch #kmh{font-size:32px}
+body.touch #plate .unit{margin-top:2px}
+body.touch #gearbar{margin-top:5px}
+body.touch #timing{padding:8px 18px 8px 12px}
+body.touch #curTime{font-size:28px;margin:3px 0 5px;padding:2px 0}
