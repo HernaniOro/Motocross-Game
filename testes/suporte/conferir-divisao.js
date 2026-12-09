@@ -2,7 +2,8 @@
 // Uso: node testes/suporte/conferir-divisao.js [commit-antigo] [raiz-nova]
 // Aceita só estas diferenças: o invólucro (function(){ 'use strict'; })(), o 'use strict' de cada
 // arquivo, o código morto removido (bruteNearest e NET.prontos) e a media query móvel, repartida
-// por pasta.
+// por pasta. A ordem das regras de CSS não é comparada: dividir por pasta as reordena entre
+// arquivos. Só confere se cada regra existe, com a mesma media query.
 const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');

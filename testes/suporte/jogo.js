@@ -9,7 +9,7 @@ const MS_QUADRO = 1000 / 60;
 const CDN_THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const CDN_PEER = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js';
 
-// O jogo fica dentro de uma função anônima: o teste só enxerga o que está na tela.
+// As jornadas olham a tela e não leem as variáveis globais do jogo.
 // Esta camada em volta do renderizador deixa o teste desligar o desenho 3D enquanto
 // avança quadros (o custo todo está nele) e forçar erros de desenho.
 const GANCHO_RENDER = `

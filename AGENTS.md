@@ -4,27 +4,27 @@ Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre 
 
 ## Onde fica cada coisa
 
-`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 17 pastas, uma por feature, e cada pasta tem o seu CSS em `<pasta>/<pasta>.css`:
+`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 17 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles` e `render`) guardam o CSS em `<pasta>/<pasta>.css`:
 
-| Pasta | O que tem |
-| --- | --- |
-| `nucleo/` | constantes e dados do mundo, montagem do mundo, loop de quadros, pausa/largada, boot |
-| `render/` | renderer, reflexo e luzes, sombra do sol, desenho, perda de contexto e erros, qualidade das sombras |
-| `clima/` | os 4 climas e o céu |
-| `terreno/` | altura base, mapa de altura, textura do chão, malha |
-| `pista/` | obstáculos, geração da pista por código, amostras e busca da amostra mais próxima |
-| `cenario/` | `decorate`: árvores, arquibancadas, placas e o resto do entorno |
-| `moto/` | construção da moto e do piloto, atualização visual |
-| `efeitos/` | poeira e torrões de terra |
-| `audio/` | motor e pancada |
-| `corrida/` | pilotos, largada, voltas, posições, resultado |
-| `online/` | multiplayer ponto a ponto (PeerJS) |
-| `ia/` | piloto automático das CPUs |
-| `controles/` | teclado e toque |
-| `fisica/` | física da moto |
-| `camera/` | câmeras dos jogadores e seguimento |
-| `hud/` | tempos, velocímetro, minimapa, painéis da tela dividida |
-| `menu/` | opções, botões e atalhos do menu |
+| Pasta | O que tem | Funções principais |
+| --- | --- | --- |
+| `nucleo/` | constantes e dados do mundo, montagem do mundo, loop de quadros, pausa e largada, boot | `frame`, `sanityCheck`, `buildWorld`, `pause`, `startRace` |
+| `render/` | renderer, reflexo e luzes, sombra do sol, desenho, perda de contexto e erros, qualidade das sombras | `makeEnv`, `sunTrack`, `renderScene`, `showFault`, `resize`, `setQuality` |
+| `clima/` | os 4 climas e o céu | `buildSky`, `applyClima` |
+| `terreno/` | altura base, mapa de altura, textura do chão, malha | `baseH`, `buildHeightmap`, `buildDirtTextures`, `makeTerrainMesh` |
+| `pista/` | obstáculos, geração da pista por código, amostras e busca da amostra mais próxima | `buildTrackData`, `nearestSample` |
+| `cenario/` | `decorate`: fardos de feno, mata de pinheiros, grama, pedras, pilhas de pneu e marcos | `decorate` |
+| `moto/` | construção da moto e do piloto, atualização visual | `buildBike`, `mergeGeos`, `updateVisual` |
+| `efeitos/` | poeira e torrões de terra | `emitDust`, `emitRoost` |
+| `audio/` | motor e pancada | `initAudio`, `engineSound`, `thud` |
+| `corrida/` | pilotos, largada, voltas, posições, resultado | `makeRider`, `setupRace`, `updateRace` |
+| `online/` | multiplayer ponto a ponto (PeerJS) | `criarSala`, `entrarSala`, `netTick` |
+| `ia/` | piloto automático das CPUs | `aiControl` |
+| `controles/` | teclado (incluindo os atalhos C, M, Esc e F3) e toque | `readInput` |
+| `fisica/` | física da moto | `physics` |
+| `camera/` | câmeras dos jogadores e seguimento | `buildCameras`, `updateCamera` |
+| `hud/` | tempos, velocímetro, minimapa, painéis da tela dividida, resultado | `el`, `flash`, `layoutHUD`, `updateHUD`, `showResults`, `drawMap` |
+| `menu/` | opções e botões do menu | `optGroup`, `refreshMenu` |
 
 Regras:
 
