@@ -16,7 +16,7 @@ Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre 
 | `cenario/` | `decorate`: fardos de feno, mata de pinheiros, grama, pedras, pilhas de pneu e marcos | `decorate` |
 | `moto/` | construção da moto e do piloto, atualização visual | `buildBike`, `mergeGeos`, `updateVisual` |
 | `efeitos/` | poeira e torrões de terra | `emitDust`, `emitRoost` |
-| `audio/` | motor e pancada | `initAudio`, `engineSound`, `thud` |
+| `audio/` | motor por amostras gravadas CC0 (loops trocados pelo giro, som posicional das outras motos), pouso, torrões, vento e público | `initAudio`, `engineSound`, `thud`, `torroes` |
 | `corrida/` | pilotos, largada, voltas, posições, resultado | `makeRider`, `setupRace`, `updateRace` |
 | `online/` | multiplayer ponto a ponto (PeerJS) | `criarSala`, `entrarSala`, `netTick` |
 | `ia/` | piloto automático das CPUs | `aiControl` |
@@ -31,11 +31,12 @@ Regras:
 - Scripts comuns, não módulos: os arquivos compartilham o escopo global (`let`, `const` e funções de topo), e a ordem dos `<script>` em `index.html` é a ordem em que o código roda. Não mude essa ordem sem motivo. Módulos (`import`) quebram o duplo clique, porque o Chrome bloqueia módulos locais em `file://`.
 - Todo arquivo `.js` começa com `'use strict';`. Não há IIFE, build nem camada de compatibilidade.
 - Um arquivo novo entra na pasta da feature a que pertence, com `<script>` (e `<link>`, se tiver CSS) em `index.html`. Cores e botões comuns ficam em `nucleo/nucleo.css`.
+- As amostras de som ficam embutidas em `audio/amostras.js` (base64), porque `file://` não deixa buscar arquivos. Esse arquivo é gerado por `node audio/preparar-amostras.js` (baixa as gravações CC0 listadas em `audio/CREDITOS.md`); não edite à mão.
 - `node testes/suporte/conferir-divisao.js` (`npm run conferir`) prova que o código das pastas é o do `index.html` de antes da divisão (commit `ea86f6c`). Só vale para a divisão original: depois da primeira mudança de jogo ele passa a apontar a diferença, e quem muda o jogo de propósito não precisa dele.
 
 ## Como testar
 
-Os testes são 9 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos.
+Os testes são 10 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. A exceção é a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira.
 
 - `npm ci` e `npx playwright install chromium` uma vez; depois `npm test` (menos de 1 minuto na máquina local, menos de 5 no CI).
 - Uma jornada só: `npx playwright test testes/03`.
@@ -43,7 +44,7 @@ Os testes são 9 jornadas Playwright que abrem o `index.html` por `file://` num 
 
 Como o resultado fica repetível, em `testes/suporte/`:
 
-- `pagina.js`: relógio virtual (`performance.now` e `requestAnimationFrame` só andam quando o teste manda), `Math.random` com semente e áudio de mentira que anota as chamadas.
+- `pagina.js`: relógio virtual (`performance.now` e `requestAnimationFrame` só andam quando o teste manda), `Math.random` com semente e áudio de mentira: guarda o grafo que o jogo monta e, por fonte, diz a amostra, a velocidade, o volume até a saída e a posição (`window.__somLer()`, lido pela jornada 10).
 - `jogo.js`: abre a página, serve o three.js e o PeerJS de `node_modules` nos endereços do CDN, desliga o desenho 3D enquanto avança quadros e liga só para a foto. Qualquer erro no console reprova o teste, salvo os que a jornada declara com `tirarErros()`.
 - `peer-falso.js` e `relay.js`: PeerJS de mentira; o Playwright encaminha as mensagens entre páginas.
 - `gravar.js`: grava as teclas do P1 em `testes/dados/p1-teclas.json`, usadas na jornada 3. Regrave (`npm run gravar`) se a física ou a largada mudarem.

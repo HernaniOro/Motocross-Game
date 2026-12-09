@@ -37,32 +37,59 @@ module.exports = function iniciarPagina(cfg) {
     }
   };
 
-  // Áudio de mentira que só anota o que o jogo pediu.
-  const som = window.__som = { motor: 0, ultimaFreq: 0, ultimoGanho: 0, batidas: [] };
-  const param = (v, aoAlvo) => ({ value: v, setTargetAtTime(x) { if (aoAlvo) aoAlvo(x); this.value = x; } });
+  // Áudio de mentira: guarda o grafo que o jogo monta e responde o que cada fonte tocaria
+  // (amostra, velocidade, volume final até a saída e posição), sem tocar nada.
+  const param = (v) => ({ value: v, setTargetAtTime(x) { this.value = x; }, setValueAtTime(x) { this.value = x; } });
+  const fontes = [];
+  const tiros = [];
   function no(extra) {
-    const n = { prox: null, connect(o) { this.prox = o; return o; }, disconnect() {} };
+    const n = { prox: null, connect(o) { this.prox = o; return o; }, disconnect() { this.prox = null; } };
     return Object.assign(n, extra);
   }
+  function nomeDe(buffer) {
+    const b = AUD.buf;
+    const i = b.motor.indexOf(buffer);
+    if (i >= 0) return 'motor' + i;
+    return ['vento', 'publico', 'pouso', 'torrao'].find(k => b[k] === buffer) || '?';
+  }
+  function ao(fonte) {
+    let n = fonte, volume = 1, pos = null;
+    while (n) {
+      if (n.tipo === 'ganho') volume *= n.gain.value;
+      if (n.tipo === 'panner') pos = [n.positionX.value, n.positionY.value, n.positionZ.value];
+      n = n.prox;
+    }
+    return { nome: nomeDe(fonte.buffer), taxa: +fonte.playbackRate.value.toFixed(3), volume: +volume.toFixed(3), pos };
+  }
+  window.__somLer = () => ({
+    loops: fontes.filter(f => f.loop && !f.parada).map(ao),
+    tiros: tiros.slice(),
+    ouvinte: window.__ouvinte,
+  });
   window.AudioContext = window.webkitAudioContext = function () {
+    const ouvinte = window.__ouvinte = {
+      positionX: param(0), positionY: param(0), positionZ: param(0),
+      forwardX: param(0), forwardY: param(0), forwardZ: param(-1), upX: param(0), upY: param(1), upZ: param(0),
+    };
     return {
-      state: 'running', currentTime: 0, sampleRate: 44100, destination: no({}), resume() {},
-      createGain() { return no({ gain: param(1), tipo: 'ganho' }); },
-      createBiquadFilter() { return no({ frequency: param(0), Q: param(0), type: '' }); },
-      createOscillator() {
-        const o = no({ type: '', detune: param(0), start() {} });
-        o.frequency = param(0, x => {
-          if (o.type === 'sawtooth') { som.motor++; som.ultimaFreq = x; }
-        });
-        return o;
+      state: 'running', currentTime: 0, sampleRate: 44100, destination: no({}), listener: ouvinte, resume() {},
+      decodeAudioData(ab, ok) {
+        const buf = { duration: 1, bytes: ab.byteLength };
+        ok(buf);
+        return Promise.resolve(buf);
       },
-      createBuffer(c, len) { const d = new Float32Array(len); return { getChannelData: () => d }; },
+      createGain() { return no({ gain: param(1), tipo: 'ganho' }); },
+      createPanner() {
+        return no({ tipo: 'panner', positionX: param(0), positionY: param(0), positionZ: param(0) });
+      },
       createBufferSource() {
-        const s = no({ buffer: null });
+        const s = no({
+          buffer: null, loop: false, parada: false, playbackRate: param(1),
+          stop() { this.parada = true; },
+        });
         s.start = () => {
-          let n = s, ganho = null;
-          while (n) { if (n.tipo === 'ganho') ganho = n.gain.value; n = n.prox; }
-          som.batidas.push(+ganho.toFixed(3));
+          fontes.push(s);
+          if (!s.loop) tiros.push(ao(s));
         };
         return s;
       },

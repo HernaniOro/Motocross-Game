@@ -15,7 +15,8 @@ function crash(rd,msg){
   rd.crashed=true;rd.crashT=0;
   rd.crashSpin.set((Math.random()-0.5)*7,(Math.random()-0.5)*5,(Math.random()-0.5)*9);
   rd.speed*=0.15;rd.shake=1;
-  if(rd.human){flash(msg||'CAIU!','#D23B22');thud(16);}
+  if(rd.human)flash(msg||'CAIU!','#D23B22');
+  thud(16,rd);
   emitDust(rd.pos.x,rd.pos.y,rd.pos.z,0,0,40);
   emitRoost(rd.pos.x,rd.pos.y,rd.pos.z,0,0,10,16);
 }
@@ -116,8 +117,10 @@ function physics(rd,dt){
       if(rd.speed>5&&Math.random()<clamp(rd.speed/26,0,1)*share)
         emitDust(rd.pos.x-fwd.x*0.7,rd.pos.y,rd.pos.z-fwd.z*0.7,fwd.x*rd.speed,fwd.z*rd.speed,1);
       const roostForce=rd.throttle*clamp(rd.speed/9,0,1)+Math.abs(rd.steer)*clamp(rd.speed/16,0,1);
-      if(onTrack&&rd.speed>5&&Math.random()<roostForce*(rd.human?1:0.2))
+      if(onTrack&&rd.speed>5&&Math.random()<roostForce*(rd.human?1:0.2)){
         emitRoost(rd.pos.x-fwd.x*0.85,rd.pos.y,rd.pos.z-fwd.z*0.85,fwd.x,fwd.z,rd.speed,rd.human?2:1);
+        torroes(rd,roostForce*rd.speed/MAXSPD*2);
+      }
     }
   } else {
     rd.vy-=GRAV*dt;rd.pos.y+=rd.vy*dt;rd.airTime+=dt;
@@ -138,7 +141,7 @@ function physics(rd,dt){
       const dist=rd.pos.distanceTo(rd.airStart);
       rd.airDist=dist;
       if(rd.airTime>0.35)rd.bestAir=Math.max(rd.bestAir,rd.airTime);
-      if(rd.human)thud(impact);
+      if(impact>1.5){thud(impact,rd);torroes(rd,impact/14);}
       emitDust(rd.pos.x,gH,rd.pos.z,fwd.x*rd.speed,fwd.z*rd.speed,Math.round(clamp(impact,2,14))*(rd.human?1:0.4)|0);
       emitRoost(rd.pos.x,gH,rd.pos.z,fwd.x,fwd.z,rd.speed,Math.round(clamp(impact*0.7,2,11))*(rd.human?1:0.4)|0);
       if(rd.airTime<0.12){   // repique curto: não é pouso, não penaliza

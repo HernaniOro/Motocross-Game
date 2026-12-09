@@ -28,6 +28,9 @@ const QUEBRAS = [
     de: 'if(v===2&&RACE.nAI>4)RACE.nAI=4;', para: '' },
   { jornada: '09', o_que: 'loop só desiste no 6º erro seguido, não no 4º',
     de: 'else if(errStreak>=4){', para: 'else if(errStreak>=6){' },
+  { jornada: '10', o_que: 'público deixa de depender da distância até a reta de largada',
+    de: 'AUD.publico.gain.gain.setTargetAtTime(0.04+0.5*Math.pow(clamp(1-dl/170,0,1),1.5),t,0.2);',
+    para: 'AUD.publico.gain.gain.setTargetAtTime(0.54,t,0.2);' },
 ];
 
 const so = process.argv[2];

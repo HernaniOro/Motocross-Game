@@ -3,7 +3,7 @@
 // aba escondida: não acumula tempo nem deixa o áudio preso
 addEventListener('visibilitychange',function(){
   if(document.hidden){
-    if(eng&&AC){try{eng.master.gain.setTargetAtTime(0,AC.currentTime,0.05);}catch(e){}}
+    try{silenciar();}catch(e){}
   } else { last=performance.now();acc=0; }
 });
 
@@ -11,7 +11,7 @@ function pause(){
   running=false;
   el('menu').classList.remove('hide');
   el('hud').classList.remove('on');
-  if(eng&&AC)eng.master.gain.setTargetAtTime(0,AC.currentTime,0.05);
+  silenciar();
 }
 
 function iniciarCorrida(vindoDaRede){
