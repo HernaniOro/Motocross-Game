@@ -65,7 +65,7 @@ for (const [n, q] of QUEBRAS.entries()) {
   copiarJogo(dir);
   const alvos = arquivosJs(dir).filter(f => fs.readFileSync(f, 'utf8').includes(q.de));
   if (alvos.length !== 1 || fs.readFileSync(alvos[0], 'utf8').split(q.de).length !== 2) {
-    console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; return;
+    console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; continue;
   }
   fs.writeFileSync(alvos[0], fs.readFileSync(alvos[0], 'utf8').replace(q.de, q.para));
   const copia = path.join(dir, 'index.html');
