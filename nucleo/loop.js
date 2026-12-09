@@ -1,7 +1,7 @@
 'use strict';
 
 /* -------------------------------------------------------------------- loop */
-let last=performance.now(),acc=0,ctxLost=false,errStreak=0,lastErr='';
+let last=performance.now(),ctxLost=false,errStreak=0,lastErr='';
 let fpsT=0,fpsN=0,fps=0,diagOn=false,lowFpsT=0;
 
 // se algum valor virar NaN/Infinity a câmera some e a tela fica preta: recupera na hora
@@ -59,15 +59,9 @@ function frame(now){
         if(RACE.since<r.reaction)continue;      // tempo de reação da CPU
         aiControl(r,dt);
       }
-      acc+=dt;
-      let guard=0;
-      while(acc>1/120&&guard<8){
-        for(let i=0;i<riders.length;i++)if(!riders[i].remoto)physics(riders[i],1/120);
-        acc-=1/120;guard++;
-      }
+      passoDeFisica(dt,riders);
       for(let i=0;i<riders.length;i++)if(riders[i].remoto)interpolaRemoto(riders[i],dt);
       netTick(dt);
-      if(guard>=8)acc=0;
       for(let i=0;i<riders.length;i++)updateVisual(riders[i],dt);
       updateDust(dt);updateRoost(dt);
       sunTrack();

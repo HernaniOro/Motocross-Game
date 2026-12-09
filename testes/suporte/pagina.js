@@ -37,6 +37,18 @@ module.exports = function iniciarPagina(cfg) {
     }
   };
 
+  // Controles (gamepad) de mentira, no mapa "standard": o teste muda o estado de cada um.
+  const controles = [];
+  navigator.getGamepads = () => controles.slice();
+  window.__controle = (i, e) => {
+    const botoes = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+    // o Chromium marca pressed a partir de 30/255 de curso, não só com o gatilho todo
+    Object.entries(e.botoes || {}).forEach(([b, v]) => { botoes[b] = { pressed: v >= 30 / 255, value: v }; });
+    const novo = !controles[i];
+    controles[i] = { index: i, id: 'controle de teste', connected: true, mapping: 'standard', axes: e.eixos || [0, 0, 0, 0], buttons: botoes };
+    if (novo) window.dispatchEvent(new Event('gamepadconnected'));
+  };
+
   // Áudio de mentira: guarda o grafo que o jogo monta e responde o que cada fonte tocaria
   // (amostra, velocidade, volume final até a saída e posição), sem tocar nada.
   const param = (v) => ({ value: v, setTargetAtTime(x) { this.value = x; }, setValueAtTime(x) { this.value = x; } });

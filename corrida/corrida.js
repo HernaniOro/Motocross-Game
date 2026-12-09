@@ -24,7 +24,7 @@ function makeRider(idx,human,skill){
     mesh:buildBike(st.bike,st.jersey,st.num),
     pos:new THREE.Vector3(),vy:0,speed:0,yaw:0,pitch:0,roll:0,
     grounded:true,smoothG:0,prevSmoothG:0,rateMax:0,pitchVel:0,squash:0,
-    throttle:0,brake:0,steer:0,
+    throttle:0,brake:0,steer:0,steerIn:0,lean:0,perfil:PERFIS.mx,
     crashed:false,crashT:0,crashSpin:new THREE.Vector3(),
     airTime:0,airStart:new THREE.Vector3(),airDist:0,bestAir:0,
     progress:0,prevProgress:0,raceProgress:0,crossings:0,
@@ -75,7 +75,7 @@ function gridPlace(){
     const x=P[idx].x+T[idx].rx*off,z=P[idx].z+T[idx].rz*off;
     r.pos.set(x,terrainH(x,z),z);
     r.yaw=Math.atan2(T[idx].x,T[idx].z);
-    r.speed=0;r.vy=0;r.pitch=0;r.roll=0;r.steer=0;r.grounded=true;
+    r.speed=0;r.vy=0;r.pitch=0;r.roll=0;r.steer=0;r.steerIn=0;r.lean=0;r.grounded=true;
     r.smoothG=r.prevSmoothG=r.pos.y;r.rateMax=0;r.squash=0;
     r.crashed=false;r.crashT=0;r.airTime=0;r.shake=0;
     r.progress=idx/SAMP;r.prevProgress=r.progress;r.crossings=0;
