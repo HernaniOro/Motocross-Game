@@ -9,6 +9,7 @@ addEventListener('visibilitychange',function(){
 
 function pause(){
   running=false;
+  mostrarRecorde();
   el('menu').classList.remove('hide');
   el('hud').classList.remove('on');
   silenciar();

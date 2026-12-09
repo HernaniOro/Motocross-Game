@@ -25,6 +25,8 @@ h1 em{color:var(--hivis);-webkit-text-stroke:0}
 .grid div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(244,240,230,.1)}
 .grid span{color:rgba(244,240,230,.55);letter-spacing:.1em;text-transform:uppercase;font-size:10px}
 .grid b{font-family:var(--mono);font-weight:700}
+#recordeNota{margin-top:6px;font-size:11px;color:var(--hivis);font-family:var(--mono)}
+#recordeNota:empty{display:none}
 #seedNote{margin-top:16px;font-size:11px;color:rgba(244,240,230,.45);font-family:var(--mono)}
 
 @media (max-width:560px){ .grid{grid-template-columns:1fr} }

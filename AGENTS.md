@@ -4,7 +4,7 @@ Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre 
 
 ## Onde fica cada coisa
 
-`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 17 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles` e `render`) guardam o CSS em `<pasta>/<pasta>.css`:
+`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 18 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles` e `render`) guardam o CSS em `<pasta>/<pasta>.css`:
 
 | Pasta | O que tem | Funções principais |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre 
 | `moto/` | construção da moto e do piloto, atualização visual | `buildBike`, `mergeGeos`, `updateVisual` |
 | `efeitos/` | poeira e torrões de terra | `emitDust`, `emitRoost` |
 | `audio/` | motor por amostras gravadas CC0 (loops trocados pelo giro, som posicional das outras motos), pouso, torrões, vento e público | `initAudio`, `engineSound`, `thud`, `torroes` |
+| `modos/` | modos de jogo (interface do modo, uma subpasta por modo; hoje `corrida/`) e o salvo no navegador (recorde de volta por código de pista, chave `dirtline` com versão) | `registrarModo`, `escolherModo`, `lerSalvo`, `registrarVolta`, `recordeDaPista` |
 | `corrida/` | pilotos, largada, voltas, posições, resultado | `makeRider`, `setupRace`, `updateRace` |
 | `online/` | multiplayer ponto a ponto (PeerJS) | `criarSala`, `entrarSala`, `netTick` |
 | `ia/` | piloto automático das CPUs | `aiControl` |

@@ -13,6 +13,7 @@
   --sans:"Helvetica Neue",Arial,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#0d0908;font-family:var(--sans);color:var(--chalk)}
 /* moldura única dos painéis do HUD, do menu e do resultado */
 .panel,.phud,.card,#results .box{background:linear-gradient(135deg,rgba(30,23,20,.88),var(--carbon));
