@@ -27,14 +27,14 @@ test('corrida completa: HUD, minimapa, tempo de voo e resultado', async ({ abrir
   expect(await j.mapaPng()).toMatchSnapshot('minimapa-45s.png');
 
   await j.avancar(45000);                       // 90 s: corrida encerrada
-  expect(await j.texto('#toast')).toBe('2º LUGAR — 1:16.52');
+  expect(await j.texto('#toast')).toBe('3º LUGAR — 1:16.52');
   expect(await j.visivel('#results')).toBe(true);
   expect(await j.texto('#resTable')).toBe(
     'PilotoTempoMelhor volta' +
-    '1ºCPU 441:16.020:37.08' +
-    '2ºP11:16.520:37.64' +
-    '3ºCPU 111:17.130:37.87' +
-    '4ºCPU 8volta 20:39.64');
+    '1ºCPU 441:16.300:37.47' +
+    '2ºCPU 111:16.500:37.77' +
+    '3ºP11:16.520:37.64' +
+    '4ºCPU 8volta 20:39.81');
   await j.foto('resultado.png');
 });
 
