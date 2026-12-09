@@ -19,10 +19,10 @@ function updateVisual(rd,dt){
   m.fork.rotation.y=lerp(m.fork.rotation.y,-rd.steer*0.42,0.25);
   const att=rd.grounded?clamp(rd.speed/MAXSPD,0,1):0.15;
   const rough=Math.abs(gH-rd.smoothG);
-  m.rider.rotation.x=lerp(m.rider.rotation.x,rd.grounded?0.1+att*0.28:-0.14,0.12);
+  m.rider.rotation.x=lerp(m.rider.rotation.x,(rd.grounded?0.1+att*0.28:-0.14)+rd.lean*0.3,0.12);   // lean: corpo do analógico direito, + é para frente
   m.rider.rotation.z=lerp(m.rider.rotation.z,-rd.steer*0.16,0.1);   // joga o corpo pra dentro da curva
   m.rider.rotation.y=lerp(m.rider.rotation.y,-rd.steer*0.12,0.1);   // olha pra onde vai
-  m.rider.position.z=lerp(m.rider.position.z,rd.grounded?att*0.16:-0.12,0.12);
+  m.rider.position.z=lerp(m.rider.position.z,(rd.grounded?att*0.16:-0.12)+rd.lean*0.12,0.12);
   m.rider.position.y=lerp(m.rider.position.y,0.90+((!rd.grounded||rough>0.2)?0.055:0),0.14);
 
   // sombra

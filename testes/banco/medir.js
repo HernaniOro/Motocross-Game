@@ -100,7 +100,18 @@ function medir(raiz, sementes = PISTAS) {
   return { plano, saltos: porPista };
 }
 
-module.exports = { medir, PISTAS };
+// Tempo que o guidão leva para chegar a 90% quando o jogador o vira de uma vez, com o
+// jogo rodando a `fps` quadros por segundo: o loop do jogo manda o tempo de cada quadro
+// a passoDeFisica, que o corta em passos de 1/120 s.
+function tempoDoGuidao(fps, raiz) {
+  const A = carregar(raiz), rd = novoPiloto(A);
+  rd.steerIn = 1; rd.gated = true;               // portão: só o guidão anda, a moto fica parada
+  const dt = 1 / fps; let t = 0;
+  while (rd.steer < 0.9 && t < 2) { A.passoDeFisica(dt, [rd]); t += dt; }
+  return arred(t, 4);
+}
+
+module.exports = { medir, tempoDoGuidao, PISTAS };
 if (require.main === module) {
   const sementes = process.argv.slice(2).map(Number);
   console.log(JSON.stringify(medir(undefined, sementes.length ? sementes : PISTAS), null, 1));

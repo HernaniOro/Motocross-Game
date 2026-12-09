@@ -2,7 +2,7 @@
 
 /* ------------------------------------------------------------------ IA */
 function aiControl(rd,dt){
-  if(rd.finished){rd.throttle=0;rd.brake=1;rd.steer=0;return;}
+  if(rd.finished){rd.throttle=0;rd.brake=1;rd.steerIn=0;return;}
   const ns=nearestSample(rd.pos.x,rd.pos.z,3);
   if(!ns){rd.throttle=1;rd.brake=0;return;}
   rd.aiTimer-=dt;
@@ -15,7 +15,7 @@ function aiControl(rd,dt){
   const tx=P[j].x+T[j].rx*off,tz=P[j].z+T[j].rz*off;
   let diff=Math.atan2(tx-rd.pos.x,tz-rd.pos.z)-rd.yaw;
   diff=Math.atan2(Math.sin(diff),Math.cos(diff));
-  rd.steer=clamp(-diff*2.6,-1,1);
+  rd.steerIn=clamp(-diff*2.6,-1,1);
   // frenagem de piloto: para cada curva à frente, calcula a velocidade máxima
   // dela e quanto dá pra estar correndo agora ainda conseguindo frear a tempo
   let vlim=MAXSPD*rd.skill;

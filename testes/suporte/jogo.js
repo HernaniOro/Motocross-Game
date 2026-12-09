@@ -110,6 +110,8 @@ class Jogo {
     await this.clicar('#go');
     await this.avancar(1);
   }
+  // estado do controle i: eixos [esq X, esq Y, dir X, dir Y] e botões {índice: valor}
+  controle(i, estado = {}) { return this.page.evaluate(([i, e]) => window.__controle(i, e), [i, estado]); }
   tecla(code) { return this.page.keyboard.press(code); }
   baixar(code) { return this.page.keyboard.down(code); }
   soltar(code) { return this.page.keyboard.up(code); }

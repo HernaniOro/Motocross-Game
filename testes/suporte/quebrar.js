@@ -45,6 +45,12 @@ const QUEBRAS = [
     de: '}catch(e){}\n  return salvoVazio();', para: '}catch(e){throw e;}\n  return salvoVazio();' },
   { jornada: '11', o_que: 'linha das opções da corrida some do menu',
     de: 'e.hidden=e.dataset.modos.split', para: 'e.hidden=true;e.dataset.modos.split' },
+  { jornada: '12', o_que: 'zona morta do analógico 0,12 → 0',
+    de: 'zonaMorta:0.12', para: 'zonaMorta:0' },
+  { jornada: 'banco', o_que: 'raio de curva parado 6,2 m → 6 m',
+    de: 'raioBase:6.2,', para: 'raioBase:6,' },
+  { jornada: 'banco', o_que: 'guidão chega a 90% em 0,3 s em vez de 0,12 s',
+    de: 'tempoDoGuidao:0.12/Math.LN10', para: 'tempoDoGuidao:0.3/Math.LN10' },
 ];
 
 const so = process.argv[2];
@@ -57,7 +63,7 @@ for (const [n, q] of QUEBRAS.entries()) {
   copiarJogo(dir);
   const alvos = arquivosJs(dir).filter(f => fs.readFileSync(f, 'utf8').includes(q.de));
   if (alvos.length !== 1 || fs.readFileSync(alvos[0], 'utf8').split(q.de).length !== 2) {
-    console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; continue;
+    console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; return;
   }
   fs.writeFileSync(alvos[0], fs.readFileSync(alvos[0], 'utf8').replace(q.de, q.para));
   const copia = path.join(dir, 'index.html');
@@ -69,6 +75,6 @@ for (const [n, q] of QUEBRAS.entries()) {
   const ok = r.status !== 0;
   console.log((ok ? 'FALHOU como devia' : 'NÃO FALHOU').padEnd(18), q.jornada, q.o_que, '|', motivo.trim().slice(0, 110));
   if (!ok) falhou = true;
-}
+});
 fs.rmSync(pasta, { recursive: true, force: true });
 process.exit(falhou ? 1 : 0);

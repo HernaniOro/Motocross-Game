@@ -6,29 +6,31 @@ const path = require('path');
 const vm = require('vm');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
+// como nas jornadas, DIRT_LINE_HTML aponta para outra cópia do jogo (ver suporte/quebrar.js)
+const RAIZ_DO_JOGO = process.env.DIRT_LINE_HTML ? path.dirname(process.env.DIRT_LINE_HTML) : RAIZ;
 const THREE = require(path.join(RAIZ, 'node_modules/three/build/three.min.js'));
 const ENTRAM = ['nucleo/mundo.js', 'pista/', 'terreno/altura.js', 'terreno/mapa-de-altura.js', 'fisica/'];
 
 // O que a física chama fora dessas pastas: efeitos, som, aviso na tela e volta contada.
 const PRELUDIO = `
 const _fwd=new THREE.Vector3();
-const emitDust=()=>{},emitRoost=()=>{},flash=()=>{},thud=()=>{},onCrossLine=()=>{};
+const emitDust=()=>{},emitRoost=()=>{},flash=()=>{},thud=()=>{},torroes=()=>{},onCrossLine=()=>{};
 `;
 
-function arquivosDaFisica(raiz = RAIZ) {
+function arquivosDaFisica(raiz = RAIZ_DO_JOGO) {
   const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
   return [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1])
     .filter(s => ENTRAM.some(e => s === e || (e.endsWith('/') && s.startsWith(e))));
 }
 
-function carregar(raiz = RAIZ) {
+function carregar(raiz = RAIZ_DO_JOGO) {
   let sorteio = 12345;
   const Mat = Object.create(Math);
   Mat.random = () => { sorteio = (sorteio * 1664525 + 1013904223) >>> 0; return sorteio / 4294967296; };
   const ctx = vm.createContext({ THREE, Math: Mat, console, Float32Array, Uint8Array });
   const codigo = [PRELUDIO, ...arquivosDaFisica(raiz).map(f => fs.readFileSync(path.join(raiz, f), 'utf8'))].join('\n');
   vm.runInContext(codigo, ctx);
-  vm.runInContext(`this.api={physics,respawn,buildTrackData,buildBuckets,buildHeightmap,terrainH,nearestSample,
+  vm.runInContext(`this.api={physics,passoDeFisica,respawn,buildTrackData,buildBuckets,buildHeightmap,terrainH,nearestSample,
     get P(){return P},get T(){return T},get features(){return features},get dsm(){return dsm},get SAMP(){return SAMP},
     get H(){return H},get M(){return M},get GRID(){return GRID},
     setSeed(s){seed=s;rnd=mulberry32(s);},

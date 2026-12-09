@@ -39,11 +39,11 @@ const { Jogo } = require('./jogo');
       else {
         const S = J.S, antes = S.steer;
         J.aiControl(S, 1 / 60);
-        const quer = S.steer;
-        S.steer = antes;
+        const quer = S.steerIn;
+        const passo = 1 - Math.exp(-(1 / 60) / S.perfil.tempoDoGuidao);   // quanto o guidão anda num quadro
         let melhor = 0, erro = 9;
         for (const t of [-1, 0, 1]) {
-          const e = Math.abs(antes + (t - antes) * 0.22 - quer);
+          const e = Math.abs(antes + (t - antes) * passo - quer);
           if (e < erro) { erro = e; melhor = t; }
         }
         q = { u: S.throttle > 0.5, d: S.brake > 0.5, l: melhor < 0, r: melhor > 0 };
