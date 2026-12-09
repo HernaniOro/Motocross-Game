@@ -34,7 +34,7 @@ function carregar(raiz = RAIZ_DO_JOGO) {
     get P(){return P},get T(){return T},get features(){return features},get dsm(){return dsm},get SAMP(){return SAMP},
     get H(){return H},get M(){return M},get GRID(){return GRID},
     setSeed(s){seed=s;rnd=mulberry32(s);},
-    PERFIL:typeof PERFIS==='undefined'?null:PERFIS.mx};`, ctx);
+    PERFIL:PERFIS.mx};`, ctx);
   return ctx.api;
 }
 

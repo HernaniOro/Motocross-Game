@@ -2,8 +2,8 @@
 
 /* ------------------------------------------------------------ perfis de moto */
 // Os números que a física lê da moto. A motocross (mx) e a trail têm os mesmos
-// valores até a parte das duas motos com jeito próprio: a garagem já escolhe o
-// perfil (rd.perfil), mas ele ainda não muda o jeito de pilotar.
+// valores até a parte das duas motos com jeito próprio. Hoje toda moto usa mx
+// (makeRider); quando a garagem existir, ela escolhe rd.perfil.
 const PERFIS={
   mx:{
     nome:'mx',

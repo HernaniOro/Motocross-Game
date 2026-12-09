@@ -22,7 +22,7 @@ Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre 
 | `online/` | multiplayer ponto a ponto (PeerJS) | `criarSala`, `entrarSala`, `netTick` |
 | `ia/` | piloto automático das CPUs | `aiControl` |
 | `controles/` | teclado (incluindo os atalhos C, M, Esc e F3), toque e controle (Gamepad API) | `readInput`, `lerControles` |
-| `fisica/` | física da moto, um módulo por assunto: `perfis` (números da moto mx e trail), `direcao` (guidão), `motor`, `chao`, `ar`, `contato`, `queda`, `passo` (passo fixo de 1/120 s) e `fisica` (ordena os módulos) | `physics`, `passoDeFisica` |
+| `fisica/` | física da moto, um módulo por assunto: `perfis` (números da moto mx e trail), `direcao` (guidão), `motor`, `chao`, `ar`, `contato`, `queda`, `passo` (passo fixo de 1/120 s) e `fisica` (ordena os módulos e guarda portão, deslocamento e voltas) | `physics`, `passoDeFisica` |
 | `camera/` | câmeras dos jogadores e seguimento | `buildCameras`, `updateCamera` |
 | `hud/` | tempos, velocímetro, minimapa, painéis da tela dividida, resultado | `el`, `flash`, `layoutHUD`, `updateHUD`, `showResults`, `drawMap` |
 | `menu/` | opções e botões do menu | `optGroup`, `refreshMenu` |

@@ -2,7 +2,8 @@
 
 /* ------------------------------------------------------------------ física */
 // um passo de 1/120 s de uma moto: cada módulo cuida de uma parte do movimento
-// (direcao, motor, chao, ar, contato, queda) e este arquivo só os ordena.
+// (direcao, motor, chao, ar, contato, queda); este arquivo os ordena e guarda o
+// portão de largada, o deslocamento, a subida da rampa (rateMax) e as voltas.
 function physics(rd,dt){
   atualizarDirecao(rd,dt);
   const fwd=_fwd.set(Math.sin(rd.yaw),0,Math.cos(rd.yaw));

@@ -1,6 +1,6 @@
 // Prova que cada jornada percebe quando o que ela vigia é quebrado: aplica uma
 // quebra deliberada numa cópia do jogo, roda só aquela jornada e exige falha.
-// Uso: npm run quebrar [numero-da-jornada]
+// Uso: npm run quebrar [numero-da-jornada | banco]
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -47,6 +47,8 @@ const QUEBRAS = [
     de: 'e.hidden=e.dataset.modos.split', para: 'e.hidden=true;e.dataset.modos.split' },
   { jornada: '12', o_que: 'zona morta do analógico 0,12 → 0',
     de: 'zonaMorta:0.12', para: 'zonaMorta:0' },
+  { jornada: '12', o_que: 'gatilho leve vira gás todo (pressed em vez do valor)',
+    de: 'function gatilho(b){return b?b.value:0;}', para: 'function gatilho(b){return b?Math.max(b.value,b.pressed?1:0):0;}' },
   { jornada: 'banco', o_que: 'raio de curva parado 6,2 m → 6 m',
     de: 'raioBase:6.2,', para: 'raioBase:6,' },
   { jornada: 'banco', o_que: 'guidão chega a 90% em 0,3 s em vez de 0,12 s',

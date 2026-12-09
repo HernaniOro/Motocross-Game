@@ -4,7 +4,8 @@ const { test, expect } = require('@playwright/test');
 const base = require('../dados/medidas-base.json');
 const { medir, tempoDoGuidao } = require('./medir');
 
-// 1% de tolerância, como o plano pede; números exatos (quedas, voo) comparam por igualdade.
+// 1% de tolerância, como o plano pede, para todo número (tempos, distâncias, g, tempo de voo);
+// quedas e pousos perfeitos (verdadeiro ou falso) comparam por igualdade.
 function comparar(a, b, caminho, erros) {
   if (typeof a === 'number' && typeof b === 'number') {
     if (Math.abs(a - b) > Math.abs(b) * 0.01 + 1e-9) erros.push(`${caminho}: ${a} em vez de ${b}`);

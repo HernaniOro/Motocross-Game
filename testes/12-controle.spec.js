@@ -14,7 +14,7 @@ async function largarComControle(j) {
   await j.avancar(3000);                           // a contagem acaba e a moto sai
 }
 
-test('conectar avisa; gatilhos aceleram e freiam na medida em que são apertados', async ({ abrir }) => {
+test('conectar avisa; gatilhos direito e esquerdo aceleram e freiam', async ({ abrir }) => {
   const j = await abrir();
   await j.codigo(4821);
   await j.controle(0, {});
@@ -29,6 +29,21 @@ test('conectar avisa; gatilhos aceleram e freiam na medida em que são apertados
   await j.controle(0, { botoes: { [FREIO]: 1 } });
   await j.avancar(1500);
   expect((await j.hud()).kmh).toBeLessThan(cheio / 3);
+});
+
+test('gatilho apertado pela metade acelera menos que o todo', async ({ abrir }) => {
+  // logo depois da largada, antes de a velocidade máxima igualar as duas motos
+  const depoisDe = async valor => {
+    const j = await abrir();
+    await j.codigo(4821);
+    await j.largar();
+    await j.controle(0, { botoes: { [GAS]: valor } });
+    await j.avancar(4500);
+    return (await j.hud()).kmh;
+  };
+  const todo = await depoisDe(1), parcial = await depoisDe(0.7);
+  expect(parcial).toBeGreaterThan(5);
+  expect(parcial).toBeLessThan(todo * 0.9);
 });
 
 test('analógico esquerdo: sentido da curva, zona morta e voltar à pista', async ({ abrir }) => {

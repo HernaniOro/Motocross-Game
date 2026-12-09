@@ -10,7 +10,9 @@ function aplicaZonaMorta(v){
   const a=Math.abs(v);
   return a<PAD.zonaMorta?0:Math.sign(v)*Math.min(1,(a-PAD.zonaMorta)/(1-PAD.zonaMorta));
 }
-function gatilho(b){return b?Math.max(b.value,b.pressed?1:0):0;}
+// o valor, não pressed: o Chromium marca pressed com 12% de curso e o gás iria a 100% de leve
+// (botão digital informa value 1 quando apertado)
+function gatilho(b){return b?b.value:0;}
 
 // lê os controles conectados; camera e voltar valem só no quadro em que o botão desce
 function lerControles(){
@@ -23,7 +25,7 @@ function lerControles(){
     return {
       dir:aplicaZonaMorta(g.axes[0]||0),
       gas:gatilho(g.buttons[7]),freio:gatilho(g.buttons[6]),
-      corpo:clamp(-aplicaZonaMorta(g.axes[3]||0),-1,1),   // analógico para cima = corpo para frente
+      corpo:-aplicaZonaMorta(g.axes[3]||0),   // analógico para cima = corpo para frente
       camera:agora.camera&&!antes.camera,voltar:agora.voltar&&!antes.voltar
     };
   });

@@ -2,7 +2,6 @@
 
 /* --------------------------------------------------------------------- chão */
 // moto com as rodas no chão: decide se decola na beirada; senão, assenta no terreno.
-// Responde true quando a moto saiu do chão neste passo.
 function fisicaNoChao(rd,dt,fwd,nrm,slope,slopeBack,onTrack,gH){
   rd.pos.y=gH;
   // decola quando o impulso vertical levaria a moto ACIMA do terreno logo à frente.
@@ -20,7 +19,7 @@ function fisicaNoChao(rd,dt,fwd,nrm,slope,slopeBack,onTrack,gH){
     rd.squash=-0.10;
     rd.airTime=0;rd.airStart.copy(rd.pos);
     emitDust(rd.pos.x,rd.pos.y,rd.pos.z,fwd.x*rd.speed,fwd.z*rd.speed,7);
-    return true;
+    return;
   }
   rd.vy=0;
   // alinha com o terreno
@@ -42,5 +41,4 @@ function fisicaNoChao(rd,dt,fwd,nrm,slope,slopeBack,onTrack,gH){
     emitRoost(rd.pos.x-fwd.x*0.85,rd.pos.y,rd.pos.z-fwd.z*0.85,fwd.x,fwd.z,rd.speed,rd.human?2:1);
     torroes(rd,roostForce*rd.speed/MAXSPD*2);
   }
-  return false;
 }
