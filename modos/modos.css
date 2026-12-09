@@ -1,0 +1,10 @@
+/* ---------- modos ---------- */
+/* contra o relógio: o painel troca posição e melhor volta por fantasma e recorde */
+#timing .so-relogio{display:none}
+body[data-modo="relogio"] #timing .so-relogio{display:flex}
+body[data-modo="relogio"] #rowPos,body[data-modo="relogio"] #rowBest{display:none}
+#fantDelta,#recTime{font-family:var(--mono);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+#fantDelta.frente{color:var(--green)}
+#fantDelta.atras{color:var(--red)}
+#recTime{color:var(--hivis)}
+#diaNota{font-size:11px;color:rgba(244,240,230,.55);margin:-4px 0 10px}
