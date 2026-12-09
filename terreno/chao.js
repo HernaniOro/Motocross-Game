@@ -27,7 +27,7 @@ function buildDirtTextures(){
   }
   dirtTex=new THREE.CanvasTexture(c);
   dirtTex.wrapS=dirtTex.wrapT=THREE.RepeatWrapping;
-  dirtTex.encoding=THREE.sRGBEncoding;
+  dirtTex.colorSpace=THREE.SRGBColorSpace;
   dirtTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
 
   // normal map derivado do brilho da própria textura

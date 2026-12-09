@@ -102,7 +102,7 @@ function buildSky(ci){
   // fundo do próprio renderizador: fica no infinito, não tem paralaxe,
   // não depende de ordem de desenho e nenhum objeto consegue passar na frente
   const tex=new THREE.CanvasTexture(cv);
-  tex.encoding=THREE.sRGBEncoding;
+  tex.colorSpace=THREE.SRGBColorSpace;
   tex.mapping=THREE.EquirectangularReflectionMapping;
   if(scene.background&&scene.background.dispose)scene.background.dispose();
   scene.background=tex;
@@ -113,8 +113,8 @@ function applyClima(ci){
   const C=CLIMAS[climaAtual];
   buildSky(climaAtual);
   makeEnv();
-  sun.color.setHex(C.luz);sun.intensity=C.int;
-  hemi.color.setHex(C.hemiC);hemi.groundColor.setHex(C.hemiG);hemi.intensity=C.hemiI;
+  sun.color.setHex(C.luz);sun.intensity=C.int*LUZ;
+  hemi.color.setHex(C.hemiC);hemi.groundColor.setHex(C.hemiG);hemi.intensity=C.hemiI*LUZ;
   scene.fog.color.setHex(C.fog);scene.fog.density=C.fogD;
   if(typeof el==='function'&&document.getElementById('optClima'))refreshMenu();
 }

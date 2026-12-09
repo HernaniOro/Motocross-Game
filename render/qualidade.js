@@ -2,7 +2,8 @@
 
 function setQuality(q){
   quality=clamp(q,0,2);
-  el('qual').textContent=['Sombras: alta','Sombras: média','Sombras: off'][quality];
+  el('qual').textContent=['Qualidade: alta','Qualidade: média','Qualidade: baixa'][quality];
+  Ativos.definirNivel(quality);
   renderer.shadowMap.enabled=(quality<2);
   const sz=quality===0?2048:1024;
   sun.shadow.mapSize.set(sz,sz);

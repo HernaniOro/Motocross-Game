@@ -17,7 +17,7 @@ async function correr(abrir, botoes) {
 test('em tela de toque o jogo liga os botões e baixa as sombras', async ({ abrir }) => {
   const j = await abrir({ touch: true, viewport: { width: 640, height: 360 } });
   expect(await j.page.evaluate(() => document.body.classList.contains('touch'))).toBe(true);
-  expect(await j.texto('#qual')).toBe('Sombras: média');
+  expect(await j.texto('#qual')).toBe('Qualidade: média');
   await j.codigo(4821);
   await j.largar();
   expect(await j.visivel('#touch')).toBe(true);

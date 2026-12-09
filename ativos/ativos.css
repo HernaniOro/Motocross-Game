@@ -1,0 +1,2 @@
+#loadBar{width:min(320px,70vw);height:6px;margin-top:18px;border-radius:3px;background:rgba(244,240,230,.14);overflow:hidden}
+#loadBar i{display:block;height:100%;width:0;background:var(--hivis);transition:width .12s linear}

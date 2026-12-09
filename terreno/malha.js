@@ -19,10 +19,12 @@ function makeTerrainMesh(){
     }
     return occ/6;
   }
-  const cDirt=new THREE.Color(0x6E4522), cDirtDark=new THREE.Color(0x3E2814),
-        cWet =new THREE.Color(0x33210F),
-        cGrass=new THREE.Color(0x465C28), cDry=new THREE.Color(0x6E7034),
-        cRock=new THREE.Color(0x6E6154), cSteep=new THREE.Color(0x8A7B63),
+  // a mistura é feita com os valores sRGB crus, como o chão sempre foi pintado; só no fim vira linear
+  const bruta=hex=>new THREE.Color().setHex(hex,THREE.LinearSRGBColorSpace);
+  const cDirt=bruta(0x6E4522), cDirtDark=bruta(0x3E2814),
+        cWet =bruta(0x33210F),
+        cGrass=bruta(0x465C28), cDry=bruta(0x6E7034),
+        cRock=bruta(0x6E6154), cSteep=bruta(0x8A7B63),
         ground=new THREE.Color(), dirt=new THREE.Color();
   for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++){
     const idx=j*GRID+i,x=-HALF+i*CELL,z=-HALF+j*CELL,h=H[idx],m=M[idx];

@@ -81,15 +81,15 @@ test('três erros de desenho seguidos se recuperam; quatro derrubam o loop', asy
 
 test('quadros lentos por 2,5 s baixam a qualidade das sombras', async ({ abrir }) => {
   const j = await emCorrida(abrir);
-  expect(await j.texto('#qual')).toBe('Sombras: média');
+  expect(await j.texto('#qual')).toBe('Qualidade: média');
   await j.avancar(5000);                         // 60 quadros por segundo: nada muda
-  expect(await j.texto('#qual')).toBe('Sombras: média');
+  expect(await j.texto('#qual')).toBe('Qualidade: média');
 
   await j.avancar(3500, 40);                     // 25 quadros por segundo
-  expect(await j.texto('#qual')).toBe('Sombras: off');
+  expect(await j.texto('#qual')).toBe('Qualidade: baixa');
   expect(await j.texto('#toast')).toBe('QUALIDADE REDUZIDA');
   await j.avancar(6000, 40);
-  expect(await j.texto('#qual')).toBe('Sombras: off');       // já é o piso
+  expect(await j.texto('#qual')).toBe('Qualidade: baixa');       // já é o piso
 });
 
 test('sem a biblioteca de rede, criar e entrar em sala avisam em vez de quebrar', async ({ abrir }) => {
