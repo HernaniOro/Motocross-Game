@@ -1,11 +1,6 @@
 'use strict';
 
 /* -------------------------------------------------------------- cenário */
-// o Lambert da r187 não tem flatShading; o Phong sem brilho dá a mesma luz difusa com faces chapadas
-function facetada(opcoes){
-  return new THREE.MeshPhongMaterial(Object.assign({specular:0x000000,shininess:0,flatShading:true},opcoes));
-}
-
 function decorate(){
   // estacas de borda (branco/vermelho)
   const poleG=new THREE.CylinderGeometry(0.075,0.075,1.25,6);
@@ -134,8 +129,8 @@ function decorate(){
 
   const mkInst=(geo,n,color,facetado)=>{
     const im=new THREE.InstancedMesh(geo,
-      facetado!==false?facetada({color:color,vertexColors:!!geo.attributes.color})
-                      :new THREE.MeshLambertMaterial({color:color,vertexColors:!!geo.attributes.color}),n);
+      new THREE.MeshLambertMaterial({color:color,flatShading:facetado!==false,
+        vertexColors:!!geo.attributes.color}),n);
     im.castShadow=(quality===0);im.receiveShadow=true;
     decorShadow.push(im);world.add(im);return im;
   };
@@ -302,7 +297,7 @@ function decorate(){
     o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.updateMatrix();
     rocks.push(o.matrix.clone());
   }
-  const rm=new THREE.InstancedMesh(rockG,facetada({color:0x7A6B5B}),rocks.length);
+  const rm=new THREE.InstancedMesh(rockG,new THREE.MeshLambertMaterial({color:0x7A6B5B,flatShading:true}),rocks.length);
   const rc=new THREE.Color();
   rocks.forEach((m,n)=>{rm.setMatrixAt(n,m);
     const v=rnd();rc.setHSL(0.08,0.1+v*0.08,0.3+v*0.16,THREE.SRGBColorSpace);rm.setColorAt(n,rc);});
@@ -339,7 +334,7 @@ function decorate(){
   // troncos caídos: mata sem chão morto parece cenário de jogo
   (function troncos(){
     const g=new THREE.CylinderGeometry(0.19,0.26,3.4,7);
-    const im=new THREE.InstancedMesh(g,facetada({color:0x4A3A28}),70);
+    const im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0x4A3A28,flatShading:true}),70);
     const ob=new THREE.Object3D();let n=0,tr=0;
     while(n<70&&tr<6000){
       tr++;

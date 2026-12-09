@@ -5,6 +5,7 @@ function makeEnv(){
   if(!skyCanvas)return;
   try{
     const envSrc=new THREE.CanvasTexture(skyCanvas);
+    envSrc.colorSpace=THREE.SRGBColorSpace;
     envSrc.mapping=THREE.EquirectangularReflectionMapping;
     const pm=new THREE.PMREMGenerator(renderer);
     pm.compileEquirectangularShader();
