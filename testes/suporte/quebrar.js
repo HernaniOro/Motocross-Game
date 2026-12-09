@@ -37,7 +37,7 @@ const QUEBRAS = [
   { jornada: '08', o_que: 'menu deixa de baixar CPUs de 5 para 4 com 2 jogadores',
     de: 'if(v===2&&RACE.nAI>4)RACE.nAI=4;', para: '' },
   { jornada: '08', o_que: 'botões de ação do menu voltam ao padding largo e o terceiro cai para outra linha',
-    de: '.actions button{padding-left:18px;padding-right:18px}', para: '' },
+    de: '#menu .actions button{padding-left:22px;padding-right:22px}', para: '' },
   { jornada: '09', o_que: 'loop só desiste no 6º erro seguido, não no 4º',
     de: 'else if(errStreak>=4){', para: 'else if(errStreak>=6){' },
   { jornada: '10', o_que: 'público deixa de depender da distância até a reta de largada',
