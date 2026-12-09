@@ -31,14 +31,28 @@ const QUEBRAS = [
   { jornada: '10', o_que: 'público deixa de depender da distância até a reta de largada',
     de: 'AUD.publico.gain.gain.setTargetAtTime(0.04+0.5*Math.pow(clamp(1-dl/170,0,1),1.5),t,0.2);',
     para: 'AUD.publico.gain.gain.setTargetAtTime(0.54,t,0.2);' },
+  { jornada: '11', o_que: 'tempo igual ao recorde passa a valer como novo recorde',
+    de: 'antigo<=tempo', para: 'antigo<tempo' },
+  { jornada: '11', o_que: 'tempo pior passa a substituir o recorde guardado',
+    de: "if(typeof antigo==='number'&&antigo<=tempo)return false;", para: '' },
+  { jornada: '11', o_que: 'volta com passagem de ré pela linha passa a valer como recorde',
+    de: 'if(rd.local&&!nula&&', para: 'if(rd.local&&' },
+  { jornada: '11', o_que: 'salvo de versão mais nova passa a ser sobrescrito',
+    de: '||salvoMaisNovo())', para: ')' },
+  { jornada: '11', o_que: 'salvo de outra versão passa a ser lido',
+    de: 'o.v===VERSAO_SALVO&&', para: '' },
+  { jornada: '11', o_que: 'falha do armazenamento deixa de ser engolida na leitura',
+    de: '}catch(e){}\n  return salvoVazio();', para: '}catch(e){throw e;}\n  return salvoVazio();' },
+  { jornada: '11', o_que: 'linha das opções da corrida some do menu',
+    de: 'e.hidden=e.dataset.modos.split', para: 'e.hidden=true;e.dataset.modos.split' },
 ];
 
 const so = process.argv[2];
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dirt-line-quebrar-'));
 let falhou = false;
-for (const q of QUEBRAS) {
+for (const [n, q] of QUEBRAS.entries()) {
   if (so && q.jornada !== so) continue;
-  const dir = path.join(pasta, q.jornada);
+  const dir = path.join(pasta, String(n));
   fs.mkdirSync(dir);
   copiarJogo(dir);
   const alvos = arquivosJs(dir).filter(f => fs.readFileSync(f, 'utf8').includes(q.de));

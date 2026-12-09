@@ -60,10 +60,11 @@
     <p class="sub">Corrida de motocross em terra batida. Jogue sozinho, contra a CPU, ou com um amigo na mesma tela. Para correr com quem está longe, mande o <b>código da pista</b> — o traçado sai idêntico do outro lado.</p>
     <div class="rule"></div>
 
-    <div class="optrow"><span>Jogadores</span><div class="optgroup" id="optPlayers"></div></div>
-    <div class="optrow"><span>Adversários</span><div class="optgroup" id="optAI"></div></div>
-    <div class="optrow"><span>Voltas</span><div class="optgroup" id="optLaps"></div></div>
-    <div class="optrow"><span>Clima</span><div class="optgroup" id="optClima"></div></div>
+    <div class="optrow"><span>Modo</span><div class="optgroup" id="optModo"></div></div>
+    <div class="optrow" data-modos="corrida"><span>Jogadores</span><div class="optgroup" id="optPlayers"></div></div>
+    <div class="optrow" data-modos="corrida"><span>Adversários</span><div class="optgroup" id="optAI"></div></div>
+    <div class="optrow" data-modos="corrida"><span>Voltas</span><div class="optgroup" id="optLaps"></div></div>
+    <div class="optrow" data-modos="corrida"><span>Clima</span><div class="optgroup" id="optClima"></div></div>
     <div class="optrow"><span>Online</span>
       <button id="btnCriar" class="opt">Criar sala</button>
       <input id="salaInput" type="text" maxlength="6" placeholder="CÓDIGO" style="width:96px;text-transform:uppercase">
@@ -82,12 +83,14 @@
       <button id="qual" class="ghost">Sombras: alta</button>
     </div>
     <div id="seedNote">pista #0000</div>
+    <div id="recordeNota"></div>
   </div>
 </div>
 
 <div id="results"><div class="box">
   <h2>Resultado</h2>
   <p class="sub" style="margin:0">Corrida encerrada.</p>
+  <p id="resRecorde" hidden>NOVO RECORDE</p>
   <table id="resTable"></table>
   <div class="actions">
     <button id="resAgain">Correr de novo</button>
@@ -125,6 +128,9 @@
 <script src="efeitos/particulas.js"></script>
 <script src="audio/amostras.js"></script>
 <script src="audio/audio.js"></script>
+<script src="modos/salvo.js"></script>
+<script src="modos/modos.js"></script>
+<script src="modos/corrida/modo-corrida.js"></script>
 <script src="corrida/corrida.js"></script>
 <script src="online/online.js"></script>
 <script src="ia/ia.js"></script>

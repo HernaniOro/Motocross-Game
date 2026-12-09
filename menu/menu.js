@@ -12,7 +12,12 @@ function optGroup(id,values,cur,onPick){
     box.appendChild(b);
   });
 }
+function mostrarRecorde(){
+  const t=recordeDaPista(seed);
+  el('recordeNota').textContent=t===null?'':'seu recorde nesta pista: '+fmt(t);
+}
 function refreshMenu(){
+  optGroup('optModo',MODOS.map(m=>({val:m.id,label:m.nome})),modo.id,v=>{escolherModo(v);refreshMenu();});
   optGroup('optPlayers',[{val:1,label:'1 jogador'},{val:2,label:'2 jogadores'}],
     NET.ligado?1:RACE.nHuman,
     v=>{if(NET.ligado){netLog('Online já é multiplayer: a tela dividida fica para jogo local','#F2D024');return;}
@@ -42,6 +47,7 @@ el('btnSair').addEventListener('click',function(){
 });
 el('resAgain').addEventListener('click',startRace);
 el('resMenu').addEventListener('click',function(){
+  mostrarRecorde();
   el('results').classList.remove('on');
   el('menu').classList.remove('hide');
   el('hud').classList.remove('on');

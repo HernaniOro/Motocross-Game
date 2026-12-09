@@ -3,6 +3,7 @@
   background:radial-gradient(120% 90% at 50% 0%,rgba(74,50,34,.97) 0%,rgba(13,9,8,.98) 60%)}
 #results.on{display:grid}
 #results .box{width:min(480px,100%);margin:auto;padding:24px 28px}
+#resRecorde{margin:6px 0 0;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.16em;color:#7DD37B}
 #results h2{font-size:34px;font-style:italic;color:var(--hivis);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:4px}
 #results table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;margin:18px 0 22px}
 #results th{text-align:left;font-size:9px;letter-spacing:.2em;text-transform:uppercase;

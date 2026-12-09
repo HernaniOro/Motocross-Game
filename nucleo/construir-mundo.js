@@ -24,5 +24,6 @@ function buildWorld(){
   buildMapPath();
   el('seedNote').textContent='pista #'+seed+' · '+Math.round(totalLen)+' m · '+features.length+' obstáculos';
   el('seedInput').value=seed;
+  mostrarRecorde();
 }
 

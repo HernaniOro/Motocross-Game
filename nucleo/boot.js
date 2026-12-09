@@ -6,6 +6,7 @@ if(document.body.classList.contains('touch')||Math.min(innerWidth,innerHeight)<6
   sun.shadow.mapSize.set(1024,1024);
   el('qual').textContent='Sombras: média';
 }
+escolherModo('corrida');
 applyClima(climaAtual);
 resize();
 buildDust();

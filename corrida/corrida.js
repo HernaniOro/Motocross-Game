@@ -14,7 +14,7 @@ const STYLES=[
   {bike:0x18B0B8,jersey:0x14100E,num:'62'},
   {bike:0xDADADA,jersey:0xC81E14,num:'3'}
 ];
-const RACE={laps:3,nHuman:1,nAI:3,state:'idle',t:0,endT:0,since:0};
+const RACE={laps:3,nHuman:1,nAI:3,state:'idle',t:0,endT:0,since:0,novoRecorde:false};
 
 function makeRider(idx,human,skill){
   const st=STYLES[idx%STYLES.length];
@@ -60,6 +60,8 @@ function setupRace(){
   S=riders[0];
   buildCameras();
   gridPlace();
+  RACE.novoRecorde=false;
+  modo.preparar();
   RACE.state='countdown';RACE.t=3.6;RACE.since=0;
   layoutHUD();
 }
@@ -78,7 +80,7 @@ function gridPlace(){
     r.crashed=false;r.crashT=0;r.airTime=0;r.shake=0;
     r.progress=idx/SAMP;r.prevProgress=r.progress;r.crossings=0;
     r.raceProgress=r.progress;r.lapT=0;r.best=null;r.raceT=0;
-    r.finished=false;r.finishT=0;r.place=0;r.lastIdx=idx;
+    r.finished=false;r.finishT=0;r.place=0;r.lastIdx=idx;r.lapNula=false;
     r.aiLine=(Math.random()*2-1)*0.5;r.aiTimer=Math.random()*2;
     r.gated=true;r.revs=0;r.throttle=0;r.brake=0;
     r.reaction=r.human?0:(0.10+Math.random()*0.45);   // reação humana das CPUs
@@ -90,12 +92,15 @@ function gridPlace(){
 
 function onCrossLine(rd){
   rd.crossings++;
+  // uma volta em que a moto passou de ré pela linha guarda um tempo que não é de volta inteira
+  const nula=rd.lapNula;rd.lapNula=false;
   if(rd.crossings===1){rd.lapT=0;return;}          // cruzou a linha na largada
   const lt=rd.lapT;
+  if(rd.local&&!nula&&registrarVolta(seed,lt))RACE.novoRecorde=true;
   if(rd.best===null||lt<rd.best){rd.best=lt;if(rd.human)flash('MELHOR VOLTA '+fmt(lt),'#F2D024');}
   else if(rd.human)flash('VOLTA '+fmt(lt));
   rd.lapT=0;
-  if(rd.crossings-1>=RACE.laps)finishRider(rd);
+  if(modo.voltaCompleta(rd))finishRider(rd);
 }
 
 function finishRider(rd){
@@ -103,7 +108,7 @@ function finishRider(rd){
   rd.finished=true;rd.finishT=rd.raceT;
   rd.place=riders.filter(r=>r.finished).length;
   if(rd.human)flash(rd.place+'º LUGAR — '+fmt(rd.finishT),rd.place===1?'#7DD37B':'#F2D024');
-  if(humans.every(h=>h.finished)&&RACE.state==='running'){RACE.state='ending';RACE.endT=3.5;}
+  if(modo.corridaAcabou()&&RACE.state==='running'){RACE.state='ending';RACE.endT=3.5;}
 }
 
 function positions(){

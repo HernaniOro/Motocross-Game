@@ -62,18 +62,15 @@ function updateHUD(dt){
       $airbox.classList.add('on');$airT.textContent=S.airTime.toFixed(1)+'s';
     } else $airbox.classList.remove('on');
   }
+  modo.painel(dt);
   if(toastT>0){toastT-=dt;if(toastT<=0)$toast.classList.remove('on');}
 }
 
 function showResults(){
   running=false;
   const arr=positions();
-  let html='<tr><th></th><th>Piloto</th><th>Tempo</th><th>Melhor volta</th></tr>';
-  arr.forEach((r,i)=>{
-    html+='<tr'+(r.human?' class="me"':'')+'><td>'+(i+1)+'º</td><td>'+r.name+'</td><td>'+
-      (r.finished?fmt(r.finishT):('volta '+Math.max(1,r.crossings)))+'</td><td>'+fmt(r.best)+'</td></tr>';
-  });
-  el('resTable').innerHTML=html;
+  el('resTable').innerHTML=modo.resultado(arr);
+  el('resRecorde').hidden=!RACE.novoRecorde;
   el('results').classList.add('on');
 }
 

@@ -168,7 +168,7 @@ function physics(rd,dt){
     rd.prevProgress=rd.progress;
     rd.progress=ns.i/SAMP;
     if(rd.prevProgress>0.85&&rd.progress<0.15)onCrossLine(rd);
-    else if(rd.prevProgress<0.15&&rd.progress>0.85)rd.crossings=Math.max(0,rd.crossings-1); // voltou de ré
+    else if(rd.prevProgress<0.15&&rd.progress>0.85){rd.crossings=Math.max(0,rd.crossings-1);rd.lapNula=true;} // voltou de ré
   }
   rd.raceProgress=rd.crossings+rd.progress;
   if(rd.crossings>0&&!rd.finished)rd.lapT+=dt;
