@@ -9,12 +9,12 @@ const path = require('path');
 
 const raiz = path.resolve(__dirname, '..', '..');
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dirt-line-gravar-'));
+const { copiarJogo } = require('./copiar-jogo');
+copiarJogo(pasta);
 const copia = path.join(pasta, 'index.html');
-const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
-const fim = '\n})();\n</script>';
-if (!html.includes(fim)) throw new Error('fim do script não encontrado');
-fs.writeFileSync(copia, html.replace(fim,
-  "\nwindow.__jogo={get S(){return S},get RACE(){return RACE},aiControl:aiControl};" + fim));
+const boot = path.join(pasta, 'nucleo', 'boot.js');
+fs.appendFileSync(boot,
+  "\nwindow.__jogo={get S(){return S},get RACE(){return RACE},aiControl:aiControl};\n");
 process.env.DIRT_LINE_HTML = copia;
 
 const { chromium } = require('@playwright/test');

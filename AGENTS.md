@@ -1,6 +1,37 @@
 # Dirt Line
 
-Corrida de motocross em 3D num único `index.html` (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre com duplo clique, sem build.
+Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre com duplo clique no `index.html`, sem build.
+
+## Onde fica cada coisa
+
+`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 17 pastas, uma por feature, e cada pasta tem o seu CSS em `<pasta>/<pasta>.css`:
+
+| Pasta | O que tem |
+| --- | --- |
+| `nucleo/` | constantes e dados do mundo, montagem do mundo, loop de quadros, pausa/largada, boot |
+| `render/` | renderer, reflexo e luzes, sombra do sol, desenho, perda de contexto e erros, qualidade das sombras |
+| `clima/` | os 4 climas e o céu |
+| `terreno/` | altura base, mapa de altura, textura do chão, malha |
+| `pista/` | obstáculos, geração da pista por código, amostras e busca da amostra mais próxima |
+| `cenario/` | `decorate`: árvores, arquibancadas, placas e o resto do entorno |
+| `moto/` | construção da moto e do piloto, atualização visual |
+| `efeitos/` | poeira e torrões de terra |
+| `audio/` | motor e pancada |
+| `corrida/` | pilotos, largada, voltas, posições, resultado |
+| `online/` | multiplayer ponto a ponto (PeerJS) |
+| `ia/` | piloto automático das CPUs |
+| `controles/` | teclado e toque |
+| `fisica/` | física da moto |
+| `camera/` | câmeras dos jogadores e seguimento |
+| `hud/` | tempos, velocímetro, minimapa, painéis da tela dividida |
+| `menu/` | opções, botões e atalhos do menu |
+
+Regras:
+
+- Scripts comuns, não módulos: os arquivos compartilham o escopo global (`let`, `const` e funções de topo), e a ordem dos `<script>` em `index.html` é a ordem em que o código roda. Não mude essa ordem sem motivo. Módulos (`import`) quebram o duplo clique, porque o Chrome bloqueia módulos locais em `file://`.
+- Todo arquivo `.js` começa com `'use strict';`. Não há IIFE, build nem camada de compatibilidade.
+- Um arquivo novo entra na pasta da feature a que pertence, com `<script>` (e `<link>`, se tiver CSS) em `index.html`. Cores e botões comuns ficam em `nucleo/nucleo.css`.
+- `node testes/suporte/conferir-divisao.js` (`npm run conferir`) prova que o código das pastas é o do `index.html` de antes da divisão (commit `ea86f6c`). Só vale para a divisão original: depois da primeira mudança de jogo ele passa a apontar a diferença, e quem muda o jogo de propósito não precisa dele.
 
 ## Como testar
 
@@ -20,4 +51,4 @@ Como o resultado fica repetível, em `testes/suporte/`:
 
 Fotos de referência ficam em `testes/fotos/` e vêm do Ubuntu do CI, porque fontes e rasterização mudam de sistema para sistema. Em outra máquina as fotos podem divergir por fonte; não as commite. Para atualizá-las de propósito (visual mudou de propósito): Actions > testes > Run workflow com "atualizar_fotos", baixe o artefato `fotos-de-referencia` para `testes/fotos/` e commite. Valores de HUD, tempos e tabelas escritos nos testes saem de uma corrida determinística; se a mudança de jogo for intencional, confirme a causa antes de retipá-los.
 
-`DIRT_LINE_HTML=/caminho/outro.html npm test` roda as jornadas contra outra cópia do jogo.
+`DIRT_LINE_HTML=/caminho/outro/index.html npm test` roda as jornadas contra outra cópia do jogo; a cópia leva junto as pastas (`testes/suporte/copiar-jogo.js` faz isso).

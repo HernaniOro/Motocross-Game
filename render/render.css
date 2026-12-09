@@ -1,0 +1,8 @@
+#fault{position:fixed;inset:0;display:none;place-items:center;padding:24px;z-index:40;
+  background:rgba(13,9,8,.94);text-align:center}
+#fault.on{display:grid}
+#fault .box{max-width:460px}
+#fault h2{font-size:22px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
+#fault p{font-size:13px;line-height:1.6;color:rgba(244,240,230,.7);margin-bottom:8px}
+#fault code{display:block;font-family:var(--mono);font-size:11px;color:var(--hivis);
+  background:rgba(244,240,230,.07);padding:10px;margin:14px 0;word-break:break-word;text-align:left}
