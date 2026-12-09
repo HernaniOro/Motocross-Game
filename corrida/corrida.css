@@ -1,0 +1,12 @@
+/* resultado */
+#results{position:fixed;inset:0;display:none;place-items:center;z-index:25;padding:24px;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(74,50,34,.97) 0%,rgba(13,9,8,.98) 60%)}
+#results.on{display:grid}
+#results .box{width:min(460px,100%)}
+#results h2{font-size:34px;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:4px}
+#results table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;margin:18px 0 22px}
+#results th{text-align:left;font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(244,240,230,.5);padding-bottom:8px;font-weight:700}
+#results td{padding:7px 0;border-top:1px solid rgba(244,240,230,.1)}
+#results tr.me td{color:var(--hivis)}
+#results td:first-child{width:44px;font-weight:800}

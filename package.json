@@ -5,6 +5,7 @@
   "description": "Dirt Line: testes de comportamento no navegador",
   "scripts": {
     "test": "playwright test",
+    "conferir": "node testes/suporte/conferir-divisao.js",
     "quebrar": "node testes/suporte/quebrar.js",
     "gravar": "node testes/suporte/gravar.js",
     "fotos": "playwright test --update-snapshots"

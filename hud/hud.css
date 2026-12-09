@@ -1,0 +1,59 @@
+/* ---------- HUD ---------- */
+#vig{position:fixed;inset:0;pointer-events:none;z-index:4;
+  background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(0,0,0,0) 42%,rgba(10,7,5,.44) 100%)}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease;z-index:6}
+#hud.on{opacity:1}
+.panel{background:rgba(18,12,10,.72);border:1px solid rgba(244,240,230,.14);backdrop-filter:blur(6px)}
+
+#timing{position:absolute;top:14px;left:14px;padding:10px 14px 12px;min-width:186px}
+#timing .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.lbl{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,240,230,.55)}
+#curTime{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em;margin:4px 0 8px}
+#bestTime{font-family:var(--mono);font-size:15px;color:var(--hivis);font-weight:700}
+#lapNum{font-family:var(--mono);font-size:15px;font-weight:700}
+
+/* number plate speedo */
+#plate{position:absolute;right:16px;bottom:16px;width:132px;height:112px;background:var(--hivis);
+  border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.35), inset 0 0 0 4px rgba(0,0,0,.85);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#14100e}
+#kmh{font-family:var(--mono);font-size:44px;font-weight:800;line-height:.9;letter-spacing:-.04em}
+#plate .unit{font-size:9px;letter-spacing:.3em;font-weight:800;margin-top:4px}
+#gearbar{display:flex;gap:3px;margin-top:8px}
+#gearbar i{width:9px;height:5px;background:rgba(0,0,0,.2);border-radius:1px}
+#gearbar i.on{background:#14100e}
+
+/* painel por jogador (tela dividida) */
+#phuds{position:absolute;inset:0;pointer-events:none}
+.phud{position:absolute;left:14px;display:flex;align-items:center;gap:9px;padding:6px 11px;
+  background:rgba(18,12,10,.74);border:1px solid rgba(244,240,230,.14);
+  font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.02em}
+.phud .tag{padding:2px 7px;color:#14100e;font-size:11px;font-weight:800;border-radius:2px}
+.phud .big{font-size:17px}
+body.split #timing,body.split #plate,body.split #mapwrap,body.split #keys,body.split #airbox{display:none}
+body.split #hud::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;
+  background:rgba(13,9,8,.85);transform:translateY(-1px)}
+
+#airbox{position:absolute;top:22%;left:50%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .18s}
+#airbox.on{opacity:1}
+#airT{font-family:var(--mono);font-size:46px;font-weight:800;line-height:1;text-shadow:0 3px 10px rgba(0,0,0,.6)}
+#airD{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--hivis);margin-top:4px}
+
+#toast{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scale(.9);
+  font-size:36px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:0;
+  transition:opacity .2s, transform .2s;text-shadow:0 4px 14px rgba(0,0,0,.7)}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+#mapwrap{position:absolute;left:14px;bottom:16px;padding:8px}
+#mapwrap{width:148px;height:148px}
+#map{display:block;width:132px;height:132px;min-width:132px;min-height:132px}
+
+#keys{position:absolute;right:16px;top:16px;text-align:right;font-size:10px;line-height:1.9;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(244,240,230,.5)}
+#keys b{color:var(--chalk);font-weight:700}
+
+#diag{position:absolute;left:14px;top:14px;padding:8px 10px;font-family:var(--mono);font-size:11px;
+  line-height:1.6;display:none;white-space:pre}
+#diag.on{display:block}
+
+@media (max-width:560px){ #keys{display:none} #plate{width:104px;height:90px} #kmh{font-size:34px}
+#mapwrap{width:112px;height:112px} #map{width:96px;height:96px;min-width:96px;min-height:96px} }

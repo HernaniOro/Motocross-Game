@@ -1,6 +1,37 @@
 # Dirt Line
 
-Corrida de motocross em 3D num único `index.html` (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre com duplo clique, sem build.
+Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre com duplo clique no `index.html`, sem build.
+
+## Onde fica cada coisa
+
+`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 17 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles` e `render`) guardam o CSS em `<pasta>/<pasta>.css`:
+
+| Pasta | O que tem | Funções principais |
+| --- | --- | --- |
+| `nucleo/` | constantes e dados do mundo, montagem do mundo, loop de quadros, pausa e largada, boot | `frame`, `sanityCheck`, `buildWorld`, `pause`, `startRace` |
+| `render/` | renderer, reflexo e luzes, sombra do sol, desenho, perda de contexto e erros, qualidade das sombras | `makeEnv`, `sunTrack`, `renderScene`, `showFault`, `resize`, `setQuality` |
+| `clima/` | os 4 climas e o céu | `buildSky`, `applyClima` |
+| `terreno/` | altura base, mapa de altura, textura do chão, malha | `baseH`, `buildHeightmap`, `buildDirtTextures`, `makeTerrainMesh` |
+| `pista/` | obstáculos, geração da pista por código, amostras e busca da amostra mais próxima | `buildTrackData`, `nearestSample` |
+| `cenario/` | `decorate`: fardos de feno, mata de pinheiros, grama, pedras, pilhas de pneu e marcos | `decorate` |
+| `moto/` | construção da moto e do piloto, atualização visual | `buildBike`, `mergeGeos`, `updateVisual` |
+| `efeitos/` | poeira e torrões de terra | `emitDust`, `emitRoost` |
+| `audio/` | motor e pancada | `initAudio`, `engineSound`, `thud` |
+| `corrida/` | pilotos, largada, voltas, posições, resultado | `makeRider`, `setupRace`, `updateRace` |
+| `online/` | multiplayer ponto a ponto (PeerJS) | `criarSala`, `entrarSala`, `netTick` |
+| `ia/` | piloto automático das CPUs | `aiControl` |
+| `controles/` | teclado (incluindo os atalhos C, M, Esc e F3) e toque | `readInput` |
+| `fisica/` | física da moto | `physics` |
+| `camera/` | câmeras dos jogadores e seguimento | `buildCameras`, `updateCamera` |
+| `hud/` | tempos, velocímetro, minimapa, painéis da tela dividida, resultado | `el`, `flash`, `layoutHUD`, `updateHUD`, `showResults`, `drawMap` |
+| `menu/` | opções e botões do menu | `optGroup`, `refreshMenu` |
+
+Regras:
+
+- Scripts comuns, não módulos: os arquivos compartilham o escopo global (`let`, `const` e funções de topo), e a ordem dos `<script>` em `index.html` é a ordem em que o código roda. Não mude essa ordem sem motivo. Módulos (`import`) quebram o duplo clique, porque o Chrome bloqueia módulos locais em `file://`.
+- Todo arquivo `.js` começa com `'use strict';`. Não há IIFE, build nem camada de compatibilidade.
+- Um arquivo novo entra na pasta da feature a que pertence, com `<script>` (e `<link>`, se tiver CSS) em `index.html`. Cores e botões comuns ficam em `nucleo/nucleo.css`.
+- `node testes/suporte/conferir-divisao.js` (`npm run conferir`) prova que o código das pastas é o do `index.html` de antes da divisão (commit `ea86f6c`). Só vale para a divisão original: depois da primeira mudança de jogo ele passa a apontar a diferença, e quem muda o jogo de propósito não precisa dele.
 
 ## Como testar
 
@@ -20,4 +51,4 @@ Como o resultado fica repetível, em `testes/suporte/`:
 
 Fotos de referência ficam em `testes/fotos/` e vêm do Ubuntu do CI, porque fontes e rasterização mudam de sistema para sistema. Em outra máquina as fotos podem divergir por fonte; não as commite. Para atualizá-las de propósito (visual mudou de propósito): Actions > testes > Run workflow com "atualizar_fotos", baixe o artefato `fotos-de-referencia` para `testes/fotos/` e commite. Valores de HUD, tempos e tabelas escritos nos testes saem de uma corrida determinística; se a mudança de jogo for intencional, confirme a causa antes de retipá-los.
 
-`DIRT_LINE_HTML=/caminho/outro.html npm test` roda as jornadas contra outra cópia do jogo.
+`DIRT_LINE_HTML=/caminho/outro/index.html npm test` roda as jornadas contra outra cópia do jogo; a cópia leva junto as pastas (`testes/suporte/copiar-jogo.js` faz isso).

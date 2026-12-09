@@ -7,7 +7,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const raiz = path.resolve(__dirname, '..', '..');
-const original = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+const { copiarJogo, arquivosJs } = require('./copiar-jogo');
 
 const QUEBRAS = [
   { jornada: '01', o_que: 'raio da pista 36 → 30 (traçado muda)',
@@ -35,9 +35,15 @@ const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dirt-line-quebrar-'));
 let falhou = false;
 for (const q of QUEBRAS) {
   if (so && q.jornada !== so) continue;
-  if (original.split(q.de).length !== 2) { console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; continue; }
-  const copia = path.join(pasta, 'index-' + q.jornada + '.html');
-  fs.writeFileSync(copia, original.replace(q.de, q.para));
+  const dir = path.join(pasta, q.jornada);
+  fs.mkdirSync(dir);
+  copiarJogo(dir);
+  const alvos = arquivosJs(dir).filter(f => fs.readFileSync(f, 'utf8').includes(q.de));
+  if (alvos.length !== 1 || fs.readFileSync(alvos[0], 'utf8').split(q.de).length !== 2) {
+    console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; continue;
+  }
+  fs.writeFileSync(alvos[0], fs.readFileSync(alvos[0], 'utf8').replace(q.de, q.para));
+  const copia = path.join(dir, 'index.html');
   const r = spawnSync('npx', ['playwright', 'test', 'testes/' + q.jornada, '--reporter=line', '--workers=1'], {
     cwd: raiz, env: Object.assign({}, process.env, { DIRT_LINE_HTML: copia }), encoding: 'utf8',
   });
