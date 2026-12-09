@@ -7,7 +7,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const raiz = path.resolve(__dirname, '..', '..');
-const { copiarJogo, arquivosJs } = require('./copiar-jogo');
+const { copiarJogo, arquivosDoJogo } = require('./copiar-jogo');
 
 const QUEBRAS = [
   { jornada: '01', o_que: 'raio da pista 36 → 30 (traçado muda)',
@@ -36,6 +36,8 @@ const QUEBRAS = [
     de: "bindTouch('tR','r')", para: "bindTouch('tR','l')" },
   { jornada: '08', o_que: 'menu deixa de baixar CPUs de 5 para 4 com 2 jogadores',
     de: 'if(v===2&&RACE.nAI>4)RACE.nAI=4;', para: '' },
+  { jornada: '08', o_que: 'botões de ação do menu voltam ao padding largo e o terceiro cai para outra linha',
+    de: '.actions button{padding-left:22px;padding-right:22px}', para: '' },
   { jornada: '09', o_que: 'loop só desiste no 6º erro seguido, não no 4º',
     de: 'else if(errStreak>=4){', para: 'else if(errStreak>=6){' },
   { jornada: '10', o_que: 'público deixa de depender da distância até a reta de largada',
@@ -121,7 +123,7 @@ for (const [n, q] of QUEBRAS.entries()) {
   const dir = path.join(pasta, String(n));
   fs.mkdirSync(dir);
   copiarJogo(dir);
-  const alvos = arquivosJs(dir).filter(f => fs.readFileSync(f, 'utf8').includes(q.de));
+  const alvos = arquivosDoJogo(dir).filter(f => fs.readFileSync(f, 'utf8').includes(q.de));
   if (alvos.length !== 1 || fs.readFileSync(alvos[0], 'utf8').split(q.de).length !== 2) {
     console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; continue;
   }
