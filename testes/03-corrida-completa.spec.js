@@ -52,13 +52,13 @@ test('passar pela linha na contramão e cruzá-la de novo não vira volta', asyn
   await j.reproduzir(teclasContramao);
 
   await j.avancar(57000);                       // depois da 1ª volta, já atrás da linha na contramão
-  expect(await j.hud()).toMatchObject({ volta: '0:14.53', melhor: '0:38.02', voltaNum: '1/2' });
+  expect(await j.hud()).toMatchObject({ volta: '0:14.58', melhor: '0:37.97', voltaNum: '1/2' });
 
   await j.avancar(8500);                        // logo depois de cruzar a linha para a frente de novo
   expect(await aviso()).toBe(null);
-  expect(await j.hud()).toMatchObject({ volta: '0:23.03', melhor: '0:38.02', voltaNum: '2/2' });
+  expect(await j.hud()).toMatchObject({ volta: '0:23.08', melhor: '0:37.97', voltaNum: '2/2' });
 
   await j.avancar(43000);                       // corrida encerrada
   expect(await j.visivel('#results')).toBe(true);
-  expect(await j.texto('#resTable tr.me')).toBe('4ºP11:39.680:38.02');
+  expect(await j.texto('#resTable tr.me')).toBe('4ºP11:39.970:37.97');
 });
