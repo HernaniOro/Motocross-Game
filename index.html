@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="nucleo/nucleo.css">
 <link rel="stylesheet" href="hud/hud.css">
 <link rel="stylesheet" href="corrida/corrida.css">
+<link rel="stylesheet" href="modos/modos.css">
 <link rel="stylesheet" href="menu/menu.css">
 <link rel="stylesheet" href="controles/controles.css">
 <link rel="stylesheet" href="render/render.css">
@@ -19,9 +20,11 @@
 <div id="hud">
   <div id="timing" class="panel">
     <div class="row"><span class="lbl">Volta</span><span id="lapNum">1</span></div>
-    <div class="row"><span class="lbl">Posição</span><span id="posNum">-</span></div>
+    <div class="row" id="rowPos"><span class="lbl">Posição</span><span id="posNum">-</span></div>
     <div id="curTime">0:00.00</div>
-    <div class="row"><span class="lbl">Melhor volta</span><span id="bestTime">--:--.--</span></div>
+    <div class="row" id="rowBest"><span class="lbl">Melhor volta</span><span id="bestTime">--:--.--</span></div>
+    <div class="row so-relogio"><span class="lbl">Fantasma</span><span id="fantDelta">--</span></div>
+    <div class="row so-relogio"><span class="lbl">Recorde</span><span id="recTime">--:--.--</span></div>
   </div>
 
   <div id="phuds"></div>
@@ -64,14 +67,19 @@
     <div class="optrow" data-modos="corrida"><span>Jogadores</span><div class="optgroup" id="optPlayers"></div></div>
     <div class="optrow" data-modos="corrida"><span>Adversários</span><div class="optgroup" id="optAI"></div></div>
     <div class="optrow" data-modos="corrida"><span>Voltas</span><div class="optgroup" id="optLaps"></div></div>
-    <div class="optrow" data-modos="corrida"><span>Clima</span><div class="optgroup" id="optClima"></div></div>
-    <div class="optrow"><span>Online</span>
+    <div class="optrow" data-modos="corrida relogio"><span>Clima</span><div class="optgroup" id="optClima"></div></div>
+    <div class="optrow" data-modos="relogio"><span>Hoje</span>
+      <button id="diaGo" class="opt">Pista do dia</button>
+      <button id="diaCopiar" class="opt">Copiar meu tempo</button>
+    </div>
+    <p id="diaNota" data-modos="relogio"></p>
+    <div class="optrow" data-modos="corrida"><span>Online</span>
       <button id="btnCriar" class="opt">Criar sala</button>
       <input id="salaInput" type="text" maxlength="6" placeholder="CÓDIGO" style="width:96px;text-transform:uppercase">
       <button id="btnEntrar" class="opt">Entrar</button>
       <button id="btnSair" class="opt">Sair</button>
     </div>
-    <p id="netStatus" style="font-size:11px;color:rgba(244,240,230,.55);margin:-4px 0 10px">Jogo local. Para correr com amigos pela internet, crie uma sala e passe o código.</p>
+    <p id="netStatus" data-modos="corrida" style="font-size:11px;color:rgba(244,240,230,.55);margin:-4px 0 10px">Jogo local. Para correr com amigos pela internet, crie uma sala e passe o código.</p>
     <div class="optrow"><span>Código</span>
       <input id="seedInput" type="text" inputmode="numeric" value="0000">
       <button id="seedGo" class="opt">Usar esta pista</button>
@@ -131,6 +139,8 @@
 <script src="modos/salvo.js"></script>
 <script src="modos/modos.js"></script>
 <script src="modos/corrida/modo-corrida.js"></script>
+<script src="modos/relogio/fantasma.js"></script>
+<script src="modos/relogio/modo-relogio.js"></script>
 <script src="corrida/corrida.js"></script>
 <script src="online/online.js"></script>
 <script src="ia/ia.js"></script>

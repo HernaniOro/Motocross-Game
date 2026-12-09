@@ -17,7 +17,10 @@ function mostrarRecorde(){
   el('recordeNota').textContent=t===null?'':'seu recorde nesta pista: '+fmt(t);
 }
 function refreshMenu(){
-  optGroup('optModo',MODOS.map(m=>({val:m.id,label:m.nome})),modo.id,v=>{escolherModo(v);refreshMenu();});
+  optGroup('optModo',MODOS.map(m=>({val:m.id,label:m.nome})),modo.id,v=>{
+    const m=MODOS.find(x=>x.id===v);
+    if(NET.ligado&&m.soLocal){netLog(m.nome+' é só no jogo local: saia da sala para escolher','#F2D024');return;}
+    escolherModo(v);refreshMenu();});
   optGroup('optPlayers',[{val:1,label:'1 jogador'},{val:2,label:'2 jogadores'}],
     NET.ligado?1:RACE.nHuman,
     v=>{if(NET.ligado){netLog('Online já é multiplayer: a tela dividida fica para jogo local','#F2D024');return;}
@@ -28,7 +31,8 @@ function refreshMenu(){
     v=>{RACE.laps=v;refreshMenu();});
   optGroup('optClima',CLIMAS.map((c,i)=>({val:i,label:c.nome})),climaAtual,
     v=>{applyClima(v);});
-  el('ctrlHint').textContent=(RACE.nHuman>1)
+  el('diaNota').textContent='A pista de hoje é a #'+codigoDoDia()+', a mesma para todos.';
+  el('ctrlHint').textContent=(pilotosDoModo().humanos>1)
     ? 'P1: W A S D · P2: setas · C e V trocam a câmera'
     : 'W A S D ou setas · C troca a câmera';
 }
@@ -52,16 +56,22 @@ el('resMenu').addEventListener('click',function(){
   el('menu').classList.remove('hide');
   el('hud').classList.remove('on');
 });
-el('newTrack').addEventListener('click',function(){
-  seed=Math.floor(Math.random()*9000)+1000;
+function trocarPista(codigo){
+  seed=codigo;
   el('loading').classList.remove('hide');
   setTimeout(function(){buildWorld();el('loading').classList.add('hide');},30);
-});
+}
+el('newTrack').addEventListener('click',function(){trocarPista(Math.floor(Math.random()*9000)+1000);});
 el('seedGo').addEventListener('click',function(){
   const v=parseInt(el('seedInput').value,10);
   if(!isFinite(v)||v<1){flash('CÓDIGO INVÁLIDO','#D23B22');return;}
-  seed=v;
-  el('loading').classList.remove('hide');
-  setTimeout(function(){buildWorld();el('loading').classList.add('hide');},30);
+  trocarPista(v);
 });
-
+el('diaGo').addEventListener('click',function(){trocarPista(codigoDoDia());});
+el('diaCopiar').addEventListener('click',function(){
+  const txt=textoDaPistaDoDia();
+  if(txt===null){el('diaNota').textContent='Faça uma volta na pista de hoje antes de copiar o tempo.';return;}
+  copiarTexto(txt).then(function(ok){
+    el('diaNota').textContent=ok?'Copiado: '+txt:'Não deu para copiar sozinho. Seu tempo: '+txt;
+  });
+});

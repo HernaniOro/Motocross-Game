@@ -45,9 +45,10 @@ function clearRiders(){
 
 function setupRace(){
   clearRiders();
-  const total=Math.min(RACE.nHuman+RACE.nAI,7);
+  const grade=pilotosDoModo();
+  const total=Math.min(grade.humanos+grade.cpus,7);
   for(let i=0;i<total;i++){
-    const human=i<RACE.nHuman;
+    const human=i<grade.humanos;
     const r=makeRider(i,human,human?1:(0.80+((i*37)%5)*0.045));
     // online: só simulo a minha moto; as CPUs quem simula é o anfitrião
     r.remoto=NET.ligado&&(human?(i!==NET.meuIdx):!NET.host);
@@ -102,7 +103,7 @@ function onCrossLine(rd){
   if(rd.best===null||lt<rd.best){rd.best=lt;if(rd.human)flash('MELHOR VOLTA '+fmt(lt),'#F2D024');}
   else if(rd.human)flash('VOLTA '+fmt(lt));
   rd.lapT=0;
-  if(modo.voltaCompleta(rd))finishRider(rd);
+  if(modo.voltaCompleta(rd,lt,nula))finishRider(rd);
 }
 
 function finishRider(rd){

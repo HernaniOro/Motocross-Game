@@ -107,6 +107,7 @@ function drawMap(){
   const s=mapScale;
   mx.clearRect(0,0,264,264);
   if(mapBg)mx.drawImage(mapBg,0,0);
+  if(modo.mapa)modo.mapa(mx,s);
   riders.forEach(r=>{
     const bx=132+r.pos.x*s,by=132+r.pos.z*s;
     if(r.human){
