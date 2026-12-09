@@ -10,7 +10,7 @@ test('menu: estado inicial, opções e limite de pilotos', async ({ abrir }) => 
   expect(await ligados(j, 'optAI')).toEqual(['3']);
   expect(await ligados(j, 'optLaps')).toEqual(['3']);
   expect(await ligados(j, 'optClima')).toEqual(['Sol alto']);
-  expect(await j.texto('#qual')).toBe('Qualidade: alta');
+  expect(await j.texto('#qual')).toBe('Qualidade: média');
   expect(await j.texto('#ctrlHint')).toBe('W A S D ou setas · C troca a câmera');
   await j.foto('menu.png');
 

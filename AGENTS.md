@@ -4,7 +4,7 @@ Corrida de motocross em 3D (three.js r187, guardado em `render/vendor/`, e PeerJ
 
 ## Onde fica cada coisa
 
-`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 18 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles` e `render`) guardam o CSS em `<pasta>/<pasta>.css`:
+`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 18 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles`, `render` e `ativos`) guardam o CSS em `<pasta>/<pasta>.css`:
 
 | Pasta | O que tem | Funções principais |
 | --- | --- | --- |

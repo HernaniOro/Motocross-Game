@@ -26,7 +26,7 @@ test('glb com textura KTX2 e textura por nível, com a barra de progresso andand
     const tex = await Ativos.pegar('textura');
     return {
       larguras, nivel: Ativos.nivel,
-      malha: malha.isMesh, mapaDoModelo: malha.material.map.isCompressedTexture || malha.material.map.isTexture,
+      malha: malha.isMesh, mapaDoModelo: malha.material.map.isCompressedTexture,
       espacoDeCor: malha.material.map.colorSpace, larguraDoModelo: malha.material.map.image.width || malha.material.map.mipmaps[0].width,
       larguraDaTextura: tex.mipmaps ? tex.mipmaps[0].width : tex.image.width,
     };
