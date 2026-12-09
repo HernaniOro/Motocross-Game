@@ -8,11 +8,14 @@
     "conferir": "node testes/suporte/conferir-divisao.js",
     "quebrar": "node testes/suporte/quebrar.js",
     "gravar": "node testes/suporte/gravar.js",
-    "fotos": "playwright test --update-snapshots"
+    "fotos": "playwright test --update-snapshots",
+    "empacotar": "node ferramentas/empacotar-three.js",
+    "ativos": "node ferramentas/embutir-ativos.js"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2",
     "peerjs": "1.5.5",
-    "three": "0.128.0"
+    "three": "0.187.0"
   }
 }

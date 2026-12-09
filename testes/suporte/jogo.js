@@ -1,25 +1,37 @@
 const path = require('path');
-const fs = require('fs');
 const { test: base, expect } = require('@playwright/test');
 const iniciarPagina = require('./pagina');
 
 const RAIZ = path.resolve(__dirname, '..', '..');
 const HTML = process.env.DIRT_LINE_HTML || path.join(RAIZ, 'index.html');
 const MS_QUADRO = 1000 / 60;
-const CDN_THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const CDN_PEER = 'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js';
 
 // As jornadas olham a tela e não leem as variáveis globais do jogo.
 // Esta camada em volta do renderizador deixa o teste desligar o desenho 3D enquanto
 // avança quadros (o custo todo está nele) e forçar erros de desenho.
-const GANCHO_RENDER = `
-;(function(){const W=THREE.WebGLRenderer;
-THREE.WebGLRenderer=function(p){const r=new W(p);const R=r.render;
-window.__render=false;window.__falhas=0;window.__desenhos=0;
-r.render=function(){
-  if(window.__falhas>0){window.__falhas--;throw new Error('falha de desenho forçada');}
-  if(window.__render){window.__desenhos++;return R.apply(this,arguments);}
-};return r;};})();`;
+const GANCHO_RENDER = function () {
+  // o three.js vem num script local (render/vendor/three.js) que atribui window.THREE;
+  // o setter embrulha o renderizador no instante da atribuição
+  let T;
+  Object.defineProperty(window, 'THREE', {
+    configurable: true,
+    get() { return T; },
+    set(v) {
+      T = v;
+      const W = v.WebGLRenderer;
+      v.WebGLRenderer = function (p) {
+        const r = new W(p); const R = r.render;
+        window.__render = false; window.__falhas = 0; window.__desenhos = 0;
+        r.render = function () {
+          if (window.__falhas > 0) { window.__falhas--; throw new Error('falha de desenho forçada'); }
+          if (window.__render) { window.__desenhos++; return R.apply(this, arguments); }
+        };
+        return r;
+      };
+    },
+  });
+};
 
 class Jogo {
   constructor(page, opcoes) {
@@ -39,8 +51,6 @@ class Jogo {
     const page = await context.newPage();
     const jogo = new Jogo(page, opcoes);
     jogo.context = context;
-    const three = fs.readFileSync(path.join(RAIZ, 'node_modules/three/build/three.min.js'), 'utf8') + GANCHO_RENDER;
-    await page.route(CDN_THREE, r => r.fulfill({ body: three, contentType: 'text/javascript' }));
     await page.route(CDN_PEER, r => {
       if (opcoes.peer === 'ausente') return r.abort();
       const arq = opcoes.peer === 'falso'
@@ -49,6 +59,7 @@ class Jogo {
       return r.fulfill({ path: arq, contentType: 'text/javascript' });
     });
     if (opcoes.relay) await opcoes.relay.anexar(page);
+    await page.addInitScript(GANCHO_RENDER);
     await page.addInitScript(iniciarPagina, { semente: opcoes.semente });
     await page.goto('file://' + HTML);
     await jogo.esperarCarga();

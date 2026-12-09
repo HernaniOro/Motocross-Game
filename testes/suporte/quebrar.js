@@ -61,6 +61,8 @@ const QUEBRAS = [
     de: 'raioBase:6.2,', para: 'raioBase:6,' },
   { jornada: 'banco', o_que: 'guidão chega a 90% em 0,3 s em vez de 0,12 s',
     de: 'tempoDoGuidao:0.12/Math.LN10', para: 'tempoDoGuidao:0.3/Math.LN10' },
+  { jornada: '10', o_que: 'todos os níveis de qualidade usam o arquivo do nível 0',
+    de: 'return def.arquivos[Math.min(n,def.arquivos.length-1)];', para: 'return def.arquivos[0];' },
 ];
 
 const so = process.argv[2];
