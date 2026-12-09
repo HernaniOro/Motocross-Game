@@ -77,6 +77,6 @@ for (const [n, q] of QUEBRAS.entries()) {
   const ok = r.status !== 0;
   console.log((ok ? 'FALHOU como devia' : 'NÃO FALHOU').padEnd(18), q.jornada, q.o_que, '|', motivo.trim().slice(0, 110));
   if (!ok) falhou = true;
-});
+}
 fs.rmSync(pasta, { recursive: true, force: true });
 process.exit(falhou ? 1 : 0);
