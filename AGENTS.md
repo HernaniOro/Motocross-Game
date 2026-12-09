@@ -4,7 +4,7 @@ Corrida de motocross em 3D (three.js r187, guardado em `render/vendor/`, e PeerJ
 
 ## Onde fica cada coisa
 
-`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 18 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles`, `render` e `ativos`) guardam o CSS em `<pasta>/<pasta>.css`:
+`index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 19 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `menu`, `controles`, `render` e `ativos`) guardam o CSS em `<pasta>/<pasta>.css`:
 
 | Pasta | O que tem | Funções principais |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Como o resultado fica repetível, em `testes/suporte/`:
 - `gravar.js`: grava as teclas do P1 em `testes/dados/p1-teclas.json`, usadas na jornada 3. Regrave (`npm run gravar`) se a física ou a largada mudarem.
 - A semente do `Math.random` é refeita antes de cada ação que importa (código da pista, clima, largada); o passo é de 1/60 s.
 
-O three.js sorteia um UUID por objeto criado com `Math.random`, então subir a versão dele ou criar objetos a mais desloca a sequência das CPUs: a jornada 3 manteve o tempo do P1 e mudou posições e tempos das CPUs na troca da r128 para a r187. A jornada 13 é a exceção à regra de só olhar a tela: chama `Ativos` direto, porque ainda não há modelo no jogo.
+O three.js sorteia um UUID por objeto criado com `Math.random`, então subir a versão dele ou criar objetos a mais desloca a sequência das CPUs: a jornada 3 manteve o tempo do P1 e mudou posições e tempos das CPUs na troca da r128 para a r187.
 
 Fotos de referência ficam em `testes/fotos/` e vêm do Ubuntu do CI, porque fontes e rasterização mudam de sistema para sistema. Em outra máquina as fotos podem divergir por fonte; não as commite. Para atualizá-las de propósito (visual mudou de propósito): Actions > testes > Run workflow com "atualizar_fotos", baixe o artefato `fotos-de-referencia` para `testes/fotos/` e commite. Valores de HUD, tempos e tabelas escritos nos testes saem de uma corrida determinística; se a mudança de jogo for intencional, confirme a causa antes de retipá-los.
 
