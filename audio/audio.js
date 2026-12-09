@@ -5,7 +5,9 @@
 // Cada moto toca os 6 loops de motor ao mesmo tempo; só os dois vizinhos do giro atual ficam audíveis.
 let AC=null,AUD=null,muted=false;
 const F0=[43,60,65,70,73,76];        // fundamental (Hz) medida em cada loop de motor, do mais grave ao mais agudo
-const F_ALVO=0.45;                   // converte a frequência do modelo de giro (72–280 Hz) para a fundamental dos loops (32–130 Hz)
+// frequência do modelo de giro (72–356 Hz, em escala log) mapeada na faixa dos loops (43–106 Hz): os seis loops
+// se revezam ao longo das marchas e só o último passa de 76 Hz, esticado até 1,4x
+const FM_MIN=72,FM_MAX=356,F_MIN=43,F_MAX=106;
 const DIST_MAX=130;                  // além disso a moto da CPU fica muda e nem atualiza o som
 const PAN_REF=6,PAN_ROLL=1.5;
 
@@ -29,7 +31,7 @@ function initAudio(){
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
     const bus=AC.createGain();bus.gain.value=0;bus.connect(AC.destination);
-    AUD={bus:bus,pronto:false,buf:null,humano:null,vento:null,publico:null,cpu:new Map(),torrao:new Map()};
+    AUD={bus:bus,pronto:false,buf:null,humano:null,vento:null,publico:null,cpu:new Map()};
     Promise.all([Promise.all(AMOSTRAS.motor.map(decodificar)),
       decodificar(AMOSTRAS.vento),decodificar(AMOSTRAS.publico),decodificar(AMOSTRAS.pouso),decodificar(AMOSTRAS.torrao)])
       .then(r=>{
@@ -95,7 +97,8 @@ function ouvinte(){
 function giroMoto(rd){
   const g=rd.gated?0:Math.floor(clamp(rd.speed,0,MAXSPD)/GEARSPD);
   const rpm=rd.gated?rd.revs:clamp((rd.speed-g*GEARSPD)/GEARSPD,0,1);
-  return {rpm:rpm,f:(72+rpm*205+g*11+(rd.grounded?0:24))*F_ALVO};
+  const fm=72+rpm*205+g*11+(rd.grounded?0:24);
+  return {rpm:rpm,f:F_MIN*Math.pow(F_MAX/F_MIN,clamp((fm-FM_MIN)/(FM_MAX-FM_MIN),0,1))};
 }
 function ajustarMotor(m,F,vol){
   const t=AC.currentTime;
@@ -118,23 +121,24 @@ function silenciar(){
   if(AUD)AUD.bus.gain.setTargetAtTime(0,AC.currentTime,0.05);
 }
 function engineSound(dt){
-  if(!AUD||!AUD.pronto||!S)return;
+  if(!AUD||!AUD.pronto||!humans.length)return;
+  const H=humans[0];
   const t=AC.currentTime;
-  AUD.bus.gain.setTargetAtTime(muted||!running?0:1,t,0.08);
+  AUD.bus.gain.setTargetAtTime(muted?0:0.7,t,0.08);   // 0,7: motores, vento e público somados chegavam a 0,99 de pico, no limite do estalo
   const ouv=ouvinte();
-  const h=giroMoto(S);
-  ajustarMotor(AUD.humano,h.f,volumeMotor(S,h.rpm));
+  const h=giroMoto(H);
+  ajustarMotor(AUD.humano,h.f,volumeMotor(H,h.rpm));
 
-  const v=clamp(S.speed/MAXSPD,0,1);
-  AUD.vento.gain.gain.setTargetAtTime(0.42*Math.pow(v,1.6)*(S.grounded?1:1.25),t,0.12);
+  const v=clamp(H.speed/MAXSPD,0,1);
+  AUD.vento.gain.gain.setTargetAtTime(0.42*Math.pow(v,1.6)*(H.grounded?1:1.25),t,0.12);
   AUD.vento.src.playbackRate.setTargetAtTime(0.8+0.45*v,t,0.12);
   // torcida fica na reta de largada: ouve-se alto perto dela e quase nada do outro lado da pista
-  const dl=Math.hypot(S.pos.x-P[0].x,S.pos.z-P[0].z);
+  const dl=Math.hypot(H.pos.x-P[0].x,H.pos.z-P[0].z);
   AUD.publico.gain.gain.setTargetAtTime(0.04+0.5*Math.pow(clamp(1-dl/170,0,1),1.5),t,0.2);
 
-  for(const k of AUD.cpu.keys())if(!riders.includes(k)){descartarMotor(AUD.cpu.get(k));AUD.cpu.delete(k);AUD.torrao.delete(k);}
+  for(const k of AUD.cpu.keys())if(!riders.includes(k)){descartarMotor(AUD.cpu.get(k));AUD.cpu.delete(k);}
   for(const rd of riders){
-    if(rd===S)continue;
+    if(rd===H)continue;
     let m=AUD.cpu.get(rd);
     if(!m){m=criarMotorCPU();AUD.cpu.set(rd,m);}
     const d=ouv?Math.hypot(rd.pos.x-ouv.x,rd.pos.y-ouv.y,rd.pos.z-ouv.z):0;
@@ -163,14 +167,14 @@ function tocar(buf,vol,taxa,rd){
 // impacto v em m/s de queda: grave e forte nos grandes, mais agudo nos pequenos
 function thud(v,rd){
   if(!AUD||!AUD.pronto)return;
-  const f=clamp(v/16,0,1);
-  tocar(AUD.buf.pouso,(0.15+0.85*f)*(rd?0.6:1),1.15-0.35*f+aRand()*0.1,rd);
+  const f=clamp(v/16,0,1),meu=rd===humans[0];
+  tocar(AUD.buf.pouso,(0.15+0.85*f)*(meu?1:0.6),1.15-0.35*f+aRand()*0.1,meu?null:rd);
 }
 // terra jogada pela roda; no máximo um torrão a cada 0,35 s por moto e só com força, para não virar chiado
 function torroes(rd,forca){
   if(!AUD||!AUD.pronto)return;
-  const agora=performance.now(),ult=AUD.torrao.get(rd)||-1e9;
-  if(forca<0.25||agora-ult<350)return;
-  AUD.torrao.set(rd,agora);
-  tocar(AUD.buf.torrao,clamp(forca,0.1,1)*(rd===S?0.55:0.4),0.85+aRand()*0.35,rd===S?null:rd);
+  const agora=performance.now(),meu=rd===humans[0];
+  if(forca<0.25||agora-(rd.torraoT||-1e9)<350)return;
+  rd.torraoT=agora;
+  tocar(AUD.buf.torrao,clamp(forca,0.1,1)*(meu?0.55:0.4),0.85+aRand()*0.35,meu?null:rd);
 }

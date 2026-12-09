@@ -16,7 +16,7 @@ function crash(rd,msg){
   rd.crashSpin.set((Math.random()-0.5)*7,(Math.random()-0.5)*5,(Math.random()-0.5)*9);
   rd.speed*=0.15;rd.shake=1;
   if(rd.human)flash(msg||'CAIU!','#D23B22');
-  thud(16,rd===S?null:rd);
+  thud(16,rd);
   emitDust(rd.pos.x,rd.pos.y,rd.pos.z,0,0,40);
   emitRoost(rd.pos.x,rd.pos.y,rd.pos.z,0,0,10,16);
 }
@@ -141,7 +141,7 @@ function physics(rd,dt){
       const dist=rd.pos.distanceTo(rd.airStart);
       rd.airDist=dist;
       if(rd.airTime>0.35)rd.bestAir=Math.max(rd.bestAir,rd.airTime);
-      if(impact>1.5){thud(impact,rd===S?null:rd);torroes(rd,impact/14);}
+      if(impact>1.5){thud(impact,rd);torroes(rd,impact/14);}
       emitDust(rd.pos.x,gH,rd.pos.z,fwd.x*rd.speed,fwd.z*rd.speed,Math.round(clamp(impact,2,14))*(rd.human?1:0.4)|0);
       emitRoost(rd.pos.x,gH,rd.pos.z,fwd.x,fwd.z,rd.speed,Math.round(clamp(impact*0.7,2,11))*(rd.human?1:0.4)|0);
       if(rd.airTime<0.12){   // repique curto: não é pouso, não penaliza

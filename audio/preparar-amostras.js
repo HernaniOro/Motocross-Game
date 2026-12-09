@@ -24,9 +24,11 @@ function pcm(arq, taxa) {
 }
 function normalizar(x, pico) {
   let m = 0; for (const v of x) m = Math.max(m, Math.abs(v));
+  if (!(m > 0.01) || !isFinite(m)) throw new Error('amostra muda ou inválida (pico ' + m + ')');
   const k = pico / m; return x.map(v => v * k);
 }
 function rms(x) { let s = 0; for (const v of x) s += v * v; return Math.sqrt(s / x.length); }
+// fusao em amostras inteiras: com fração, seg[L+i] vira undefined e a amostra inteira vira NaN (mudo).
 // Costura o fim no começo com fusão de potência igual, para o loop não estalar.
 function emLoop(seg, fusao) {
   const L = seg.length - fusao, out = seg.slice(0, L);
@@ -60,7 +62,7 @@ function fade(x, ini, fim) {
   for (const n of motores) saida.motor.push(wav(normalizar(pcm(await baixar(n), 22050), 0.9), 22050));
 
   const vento = pcm(await baixar('wind background noise 2.wav'), 11025).slice(20 * 11025, 24 * 11025);
-  saida.vento = wav(normalizar(emLoop(vento, 11025 / 2), 0.9), 11025);
+  saida.vento = wav(normalizar(emLoop(vento, 5512), 0.9), 11025);
 
   const publico = pcm(await baixar('crowd_shouting.ogg'), 11025).slice(4 * 11025, 10 * 11025);
   saida.publico = wav(normalizar(emLoop(publico, 11025), 0.9), 11025);

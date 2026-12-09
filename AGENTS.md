@@ -36,7 +36,7 @@ Regras:
 
 ## Como testar
 
-Os testes são 10 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos.
+Os testes são 10 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. A exceção é a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira.
 
 - `npm ci` e `npx playwright install chromium` uma vez; depois `npm test` (menos de 1 minuto na máquina local, menos de 5 no CI).
 - Uma jornada só: `npx playwright test testes/03`.

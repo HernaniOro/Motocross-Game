@@ -66,7 +66,6 @@ module.exports = function iniciarPagina(cfg) {
     tiros: tiros.slice(),
     ouvinte: window.__ouvinte,
   });
-  window.__somTiros = tiros;
   window.AudioContext = window.webkitAudioContext = function () {
     const ouvinte = window.__ouvinte = {
       positionX: param(0), positionY: param(0), positionZ: param(0),
