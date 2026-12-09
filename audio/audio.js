@@ -5,9 +5,9 @@
 // Cada moto toca os 6 loops de motor ao mesmo tempo; só os dois vizinhos do giro atual ficam audíveis.
 let AC=null,AUD=null,muted=false;
 const F0=[43,60,65,70,73,76];        // fundamental (Hz) medida em cada loop de motor, do mais grave ao mais agudo
-// frequência do modelo de giro (72–356 Hz, em escala log) mapeada na faixa dos loops (43–106 Hz): os seis loops
-// se revezam ao longo das marchas e só o último passa de 76 Hz, esticado até 1,4x
-const FM_MIN=72,FM_MAX=356,F_MIN=43,F_MAX=106;
+// frequência do modelo de giro (72–356 Hz, em escala log) mapeada na faixa dos loops (do mais grave até o mais agudo
+// esticado 1,4x): os seis loops se revezam ao longo das marchas e só o último passa da sua fundamental
+const FM_MIN=72,FM_MAX=356,F_MIN=F0[0],F_MAX=F0[5]*1.4;
 const DIST_MAX=130;                  // além disso a moto da CPU fica muda e nem atualiza o som
 const PAN_REF=6,PAN_ROLL=1.5;
 

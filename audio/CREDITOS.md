@@ -10,4 +10,4 @@ Todas as gravações abaixo são CC0 (domínio público) e vêm do OpenGameArt. 
 | Pouso | https://opengameart.org/content/tree-chop-fall-thud (só a batida inicial) | kheetor |
 | Torrões | https://opengameart.org/content/shovel-sound (só o raspão inicial) | themightyglider |
 
-Os loops de motor são de carro, não de moto: não achei gravação CC0 de moto de motocross. Dá para trocar por uma gravação de moto sem mexer no código: basta manter os seis loops em ordem do mais grave ao mais agudo e ajustar `F0` em `audio/audio.js`.
+Os loops de motor são de carro, não de moto: não achei gravação CC0 de moto de motocross. Dá para trocar por uma gravação de moto sem mexer no código: basta manter os seis loops em ordem do mais grave ao mais agudo e ajustar `F0` em `audio/audio.js`: a faixa de giro (`F_MIN` e `F_MAX`) sai dele.
