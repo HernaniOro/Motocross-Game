@@ -58,7 +58,7 @@ function plateTex(num){
   g.strokeStyle='#14100e';g.lineWidth=16;g.strokeRect(8,8,240,240);
   g.fillStyle='#14100e';g.font='800 168px Helvetica,Arial';
   g.textAlign='center';g.textBaseline='middle';g.fillText(num,128,142);
-  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 
 function buildBike(bikeColor,jerseyColor,num){
@@ -303,7 +303,6 @@ function buildBike(bikeColor,jerseyColor,num){
   }
 
   [riderG,body,forkG,wheelR,wheelF].forEach(flattenGroup);
-  linearizar(G);
   scene.add(G);
 
   const sc=document.createElement('canvas');sc.width=64;sc.height=64;

@@ -1,6 +1,11 @@
 'use strict';
 
 /* -------------------------------------------------------------- cenário */
+// o Lambert da r187 não tem flatShading; o Phong sem brilho dá a mesma luz difusa com faces chapadas
+function facetada(opcoes){
+  return new THREE.MeshPhongMaterial(Object.assign({specular:0x000000,shininess:0,flatShading:true},opcoes));
+}
+
 function decorate(){
   // estacas de borda (branco/vermelho)
   const poleG=new THREE.CylinderGeometry(0.075,0.075,1.25,6);
@@ -129,8 +134,8 @@ function decorate(){
 
   const mkInst=(geo,n,color,facetado)=>{
     const im=new THREE.InstancedMesh(geo,
-      new THREE.MeshLambertMaterial({color:color,flatShading:facetado!==false,
-        vertexColors:!!geo.attributes.color}),n);
+      facetado!==false?facetada({color:color,vertexColors:!!geo.attributes.color})
+                      :new THREE.MeshLambertMaterial({color:color,vertexColors:!!geo.attributes.color}),n);
     im.castShadow=(quality===0);im.receiveShadow=true;
     decorShadow.push(im);world.add(im);return im;
   };
@@ -154,16 +159,15 @@ function decorate(){
       o.rotation.set(0,rot+k*0.7,0);
       o.scale.set(r,h,r);o.updateMatrix();
       pinC.setMatrixAt(n*3+k,o.matrix);
-      cc.setHSL(0.28+v*0.03,0.44+v*0.13,0.27+v*0.1+k*0.02);
-      cc.convertSRGBToLinear();pinC.setColorAt(n*3+k,cc);
+      cc.setHSL(0.28+v*0.03,0.44+v*0.13,0.27+v*0.1+k*0.02,THREE.SRGBColorSpace);pinC.setColorAt(n*3+k,cc);
     }
-    cc.setHSL(0.08,0.28,0.25+v*0.08);cc.convertSRGBToLinear();pinT.setColorAt(n,cc);
+    cc.setHSL(0.08,0.28,0.25+v*0.08,THREE.SRGBColorSpace);pinT.setColorAt(n,cc);
   });
   mata.forEach((t,n)=>{
     const [x,y,z,sc,rot,v]=t;
     o.position.set(x,y+3.2*sc,z);o.rotation.set(0,rot,0);o.scale.setScalar(sc);o.updateMatrix();
     tmM.setMatrixAt(n,o.matrix);
-    cc.setHSL(0.09,0.3,0.27+v*0.1);cc.convertSRGBToLinear();tmM.setColorAt(n,cc);
+    cc.setHSL(0.09,0.3,0.27+v*0.1,THREE.SRGBColorSpace);tmM.setColorAt(n,cc);
     // três blocos de copa, cada um com deslocamento e achatamento próprios
     const B=[[0,6.5,0,2.6,2.0],[1.15,5.5,0.6,1.9,1.5]];
     for(let k=0;k<2;k++){
@@ -174,7 +178,7 @@ function decorate(){
       o.scale.set(b[3]*sc,b[4]*sc,b[3]*sc);
       o.updateMatrix();
       blobM[k].setMatrixAt(n,o.matrix);
-      cc.setHSL(0.235+v*0.05+k*0.006,0.38+v*0.16,0.35+v*0.16+k*0.03);
+      cc.setHSL(0.235+v*0.05+k*0.006,0.38+v*0.16,0.35+v*0.16+k*0.03,THREE.SRGBColorSpace);
       blobM[k].setColorAt(n,cc);
     }
   });
@@ -185,7 +189,7 @@ function decorate(){
     o.position.set(x,y+11.8*sc,z);o.rotation.set(0,rot,0);
     o.scale.set(4.2*sc,1.0*sc,4.2*sc);o.updateMatrix();   // copa em guarda-chuva
     araC.setMatrixAt(n,o.matrix);
-    cc.setHSL(0.27,0.44,0.31+Math.random()*0.08);cc.convertSRGBToLinear();araC.setColorAt(n,cc);
+    cc.setHSL(0.27,0.44,0.31+Math.random()*0.08,THREE.SRGBColorSpace);araC.setColorAt(n,cc);
   });
   mato.forEach((t,n)=>{
     const [x,y,z,sc,rot]=t;
@@ -193,7 +197,7 @@ function decorate(){
     o.scale.set(sc*1.15,sc*0.7,sc*1.15);o.updateMatrix();
     bushM.setMatrixAt(n,o.matrix);
     const v=Math.random();
-    cc.setHSL(0.22+v*0.06,0.36+v*0.18,0.37+v*0.16);cc.convertSRGBToLinear();bushM.setColorAt(n,cc);
+    cc.setHSL(0.22+v*0.06,0.36+v*0.18,0.37+v*0.16,THREE.SRGBColorSpace);bushM.setColorAt(n,cc);
   });
   lowDetail.push(bushM);
   // serrapilheira: onde a mata fecha, o chão escurece. Sem isso vira gramado com árvore em cima.
@@ -236,7 +240,7 @@ function decorate(){
       g2.quadraticCurveTo(bx+(Math.random()-0.5)*22,36,bx+(Math.random()-0.5)*30,6+Math.random()*20);
       g2.stroke();
     }
-    const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
+    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
     const gg=new THREE.BufferGeometry();
     const v=[],uv=[],ix=[];
     [[1,0],[0,1]].forEach((ax,q)=>{
@@ -268,7 +272,7 @@ function decorate(){
       map:tex,alphaTest:0.42,side:THREE.DoubleSide}),list.length);
     const gc=new THREE.Color();
     list.forEach((m,n)=>{gm.setMatrixAt(n,m);
-      const v=Math.random();gc.setHSL(0.2+v*0.07,0.32+v*0.18,0.47+v*0.2);gc.convertSRGBToLinear();gm.setColorAt(n,gc);});
+      const v=Math.random();gc.setHSL(0.2+v*0.07,0.32+v*0.18,0.47+v*0.2,THREE.SRGBColorSpace);gm.setColorAt(n,gc);});
     if(gm.instanceColor)gm.instanceColor.needsUpdate=true;
     lowDetail.push(gm);
     gm.instanceMatrix.needsUpdate=true;world.add(gm);
@@ -298,10 +302,10 @@ function decorate(){
     o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.updateMatrix();
     rocks.push(o.matrix.clone());
   }
-  const rm=new THREE.InstancedMesh(rockG,new THREE.MeshLambertMaterial({color:0x7A6B5B,flatShading:true}),rocks.length);
+  const rm=new THREE.InstancedMesh(rockG,facetada({color:0x7A6B5B}),rocks.length);
   const rc=new THREE.Color();
   rocks.forEach((m,n)=>{rm.setMatrixAt(n,m);
-    const v=rnd();rc.setHSL(0.08,0.1+v*0.08,0.3+v*0.16);rc.convertSRGBToLinear();rm.setColorAt(n,rc);});
+    const v=rnd();rc.setHSL(0.08,0.1+v*0.08,0.3+v*0.16,THREE.SRGBColorSpace);rm.setColorAt(n,rc);});
   if(rm.instanceColor)rm.instanceColor.needsUpdate=true;
   rm.instanceMatrix.needsUpdate=true;rm.castShadow=(quality===0);rm.receiveShadow=true;decorShadow.push(rm);world.add(rm);
 
@@ -335,7 +339,7 @@ function decorate(){
   // troncos caídos: mata sem chão morto parece cenário de jogo
   (function troncos(){
     const g=new THREE.CylinderGeometry(0.19,0.26,3.4,7);
-    const im=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0x4A3A28,flatShading:true}),70);
+    const im=new THREE.InstancedMesh(g,facetada({color:0x4A3A28}),70);
     const ob=new THREE.Object3D();let n=0,tr=0;
     while(n<70&&tr<6000){
       tr++;
@@ -402,7 +406,7 @@ function decorate(){
   for(let i=0;i<32;i++){cx.fillStyle=i%2?'#F2D024':'#14100e';cx.fillRect(i*32,0,32,14);cx.fillRect(i*32+32,114,32,14);}
   cx.fillStyle='#F4F0E6';cx.font='800 62px Helvetica,Arial';cx.textAlign='center';cx.textBaseline='middle';
   cx.fillText('L A R G A D A   ·   C H E G A D A',512,66);
-  const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
   const ban=new THREE.Mesh(new THREE.BoxGeometry((HW+1.5)*2,1.5,0.14),
     [new THREE.MeshLambertMaterial({color:0x14100e}),new THREE.MeshLambertMaterial({color:0x14100e}),
      new THREE.MeshLambertMaterial({color:0x14100e}),new THREE.MeshLambertMaterial({color:0x14100e}),
@@ -420,7 +424,7 @@ function decorate(){
     fg.fillStyle=((cx2+cy)%2)?'#F4F1E8':'#17140F';
     fg.fillRect(cx2*quad,cy*quad,quad,quad);
   }
-  const ftex=new THREE.CanvasTexture(fc);ftex.encoding=THREE.sRGBEncoding;
+  const ftex=new THREE.CanvasTexture(fc);ftex.colorSpace=THREE.SRGBColorSpace;
   const fin=new THREE.Mesh(new THREE.PlaneGeometry((HW+1.2)*2,1.9),
     new THREE.MeshLambertMaterial({map:ftex}));
   fin.rotation.set(-Math.PI/2,0,Math.atan2(T[0].x,T[0].z));   // sinal invertido deixava a faixa torta
@@ -446,7 +450,7 @@ function decorate(){
     g2.fillStyle='#F2D024';g2.fillRect(0,0,256,64);
     g2.fillStyle='#14100e';g2.font='800 30px Helvetica,Arial';g2.textAlign='center';g2.textBaseline='middle';
     g2.fillText(NAMES[f.type],128,34);
-    const t2=new THREE.CanvasTexture(c);t2.encoding=THREE.sRGBEncoding;
+    const t2=new THREE.CanvasTexture(c);t2.colorSpace=THREE.SRGBColorSpace;
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.6),
       new THREE.MeshLambertMaterial({map:t2,side:THREE.DoubleSide}));
     sign.position.set(x,y+1.5,z);
