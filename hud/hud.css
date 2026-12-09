@@ -71,7 +71,6 @@ body.touch #keys{display:none}
 body.touch #mapwrap{left:auto;right:14px;top:14px;bottom:auto;width:112px;height:112px}
 body.touch #map{width:96px;height:96px;min-width:96px;min-height:96px}
 @media (orientation:landscape){ body.touch #mapwrap{right:124px} }
-@media (orientation:portrait){ body.touch #plate{right:auto;left:182px} }
 body.touch #plate{right:calc(50% - 52px);bottom:12px;width:104px;height:104px}
 body.touch #kmh{font-size:32px}
 body.touch #plate .unit{margin-top:2px}
