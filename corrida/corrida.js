@@ -2,7 +2,7 @@
 
 /* ----------------------------------------------------------------- pilotos */
 const _fwd=new THREE.Vector3();
-let riders=[],humans=[],S=null;            // S = jogador 1
+let riders=[],humans=[],S=null;            // S = jogador 1, a moto deste computador (no convidado online não é a riders[0])
 let running=false,quality=1;
 
 const STYLES=[
@@ -57,7 +57,7 @@ function setupRace(){
   }
   humans=riders.filter(r=>r.local);
   if(!humans.length){riders[0].local=true;riders[0].remoto=false;humans=[riders[0]];}
-  S=riders[0];
+  S=humans[0];
   buildCameras();
   gridPlace();
   RACE.novoRecorde=false;
