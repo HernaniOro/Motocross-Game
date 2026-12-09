@@ -2,20 +2,22 @@
 
 /* ------------------------------------------------------------------ poeira */
 let dust,dustPos,dustVel,dustLife,DN=340,dcur=0;
+// as cores dos sprites estão calibradas para toneMappingExposure=2.7 (valores antigos × 1.9/2.7, em sRGB): refaça a conta se a exposição mudar
+function texturaCor(cv){const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
 function buildDust(){
   const cv=document.createElement('canvas');cv.width=64;cv.height=64;
   const g=cv.getContext('2d');
   const rg=g.createRadialGradient(32,32,1,32,32,31);
-  rg.addColorStop(0,'rgba(186,152,110,.95)');
-  rg.addColorStop(.5,'rgba(166,133,95,.4)');
-  rg.addColorStop(1,'rgba(156,124,86,0)');
+  rg.addColorStop(0,'rgba(190,173,150,.95)');
+  rg.addColorStop(.5,'rgba(180,163,140,.4)');
+  rg.addColorStop(1,'rgba(175,158,134,0)');
   g.fillStyle=rg;g.fillRect(0,0,64,64);
   dustPos=new Float32Array(DN*3);dustVel=new Float32Array(DN*3);dustLife=new Float32Array(DN);
   for(let i=0;i<DN;i++)dustPos[i*3+1]=-999;
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
   dust=new THREE.Points(geo,new THREE.PointsMaterial({
-    size:1.7,map:new THREE.CanvasTexture(cv),transparent:true,
+    size:1.7,map:texturaCor(cv),transparent:true,
     depthWrite:false,opacity:.72,sizeAttenuation:true}));
   dust.frustumCulled=false;scene.add(dust);
 }
@@ -50,16 +52,16 @@ function buildRoost(){
   const cv=document.createElement('canvas');cv.width=32;cv.height=32;
   const g=cv.getContext('2d');
   const rg=g.createRadialGradient(15,14,1,16,16,15);
-  rg.addColorStop(0,'rgba(88,56,28,1)');
-  rg.addColorStop(.62,'rgba(58,36,18,.96)');
-  rg.addColorStop(1,'rgba(44,27,12,0)');
+  rg.addColorStop(0,'rgba(135,110,79,1)');
+  rg.addColorStop(.62,'rgba(111,89,63,.96)');
+  rg.addColorStop(1,'rgba(98,77,51,0)');
   g.fillStyle=rg;g.beginPath();g.arc(16,16,15,0,TAU);g.fill();
   rPos=new Float32Array(RN*3);rVel=new Float32Array(RN*3);rLife=new Float32Array(RN);
   for(let i=0;i<RN;i++)rPos[i*3+1]=-999;
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(rPos,3));
   roost=new THREE.Points(geo,new THREE.PointsMaterial({
-    size:0.44,map:new THREE.CanvasTexture(cv),transparent:true,
+    size:0.44,map:texturaCor(cv),transparent:true,
     depthWrite:false,opacity:0.95,sizeAttenuation:true}));
   roost.frustumCulled=false;scene.add(roost);
 }

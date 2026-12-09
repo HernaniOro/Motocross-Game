@@ -1,7 +1,7 @@
 'use strict';
 
 /* ------------------------------------------------- textura do chão */
-let dirtTex=null,dirtNrm=null;
+let dirtTex=null,dirtNrm=null,dirtRough=null;
 function buildDirtTextures(){
   const N=512;
   const c=document.createElement('canvas');c.width=c.height=N;
@@ -27,8 +27,12 @@ function buildDirtTextures(){
   }
   dirtTex=new THREE.CanvasTexture(c);
   dirtTex.wrapS=dirtTex.wrapT=THREE.RepeatWrapping;
-  dirtTex.encoding=THREE.sRGBEncoding;
+  dirtTex.colorSpace=THREE.SRGBColorSpace;
   dirtTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  // a rugosidade é dado, não cor: uma textura sRGB seria decodificada ao ler e deixaria o chão mais lustroso
+  dirtRough=dirtTex.clone();
+  dirtRough.colorSpace=THREE.NoColorSpace;
+  dirtRough.needsUpdate=true;
 
   // normal map derivado do brilho da própria textura
   const src=g.getImageData(0,0,N,N).data;

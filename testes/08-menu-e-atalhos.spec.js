@@ -10,7 +10,7 @@ test('menu: estado inicial, opções e limite de pilotos', async ({ abrir }) => 
   expect(await ligados(j, 'optAI')).toEqual(['3']);
   expect(await ligados(j, 'optLaps')).toEqual(['3']);
   expect(await ligados(j, 'optClima')).toEqual(['Sol alto']);
-  expect(await j.texto('#qual')).toBe('Sombras: alta');
+  expect(await j.texto('#qual')).toBe('Qualidade: média');
   expect(await j.texto('#ctrlHint')).toBe('W A S D ou setas · C troca a câmera');
   await j.foto('menu.png');
 
@@ -46,8 +46,8 @@ test('menu: estado inicial, opções e limite de pilotos', async ({ abrir }) => 
 
 test('menu: sombras, nova pista e atalhos da corrida', async ({ abrir }) => {
   const j = await abrir();
-  expect(await j.texto('#qual')).toBe('Sombras: média');   // janela pequena já começa em média
-  for (const t of ['Sombras: off', 'Sombras: alta', 'Sombras: média']) {
+  expect(await j.texto('#qual')).toBe('Qualidade: média');   // janela pequena já começa em média
+  for (const t of ['Qualidade: baixa', 'Qualidade: alta', 'Qualidade: média']) {
     await j.clicar('#qual');
     expect(await j.texto('#qual')).toBe(t);
   }

@@ -6,19 +6,6 @@
    ========================================================================= */
 
 const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
-// three r128 não faz gestão de cor: um hex sRGB entra no shader como se fosse linear
-// e o resultado sai lavado. Converter tudo é o que devolve saturação e profundidade.
-function linearizar(raiz){
-  raiz.traverse(o=>{
-    const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(m=>{
-      if(!m)return;
-      if(m.color&&!m.userData.lin){m.color.convertSRGBToLinear();}
-      if(m.emissive&&!m.userData.lin){m.emissive.convertSRGBToLinear();}
-      m.userData.lin=true;
-    });
-  });
-}
 const lerp=(a,b,t)=>a+(b-a)*t;
 const smoothstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 const TAU=Math.PI*2;

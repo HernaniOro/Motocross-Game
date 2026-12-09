@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="menu/menu.css">
 <link rel="stylesheet" href="controles/controles.css">
 <link rel="stylesheet" href="render/render.css">
+<link rel="stylesheet" href="ativos/ativos.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -80,7 +81,7 @@
     <div class="actions">
       <button id="go">Largar</button>
       <button id="newTrack" class="ghost">Gerar nova pista</button>
-      <button id="qual" class="ghost">Sombras: alta</button>
+      <button id="qual" class="ghost">Qualidade: média</button>
     </div>
     <div id="seedNote">pista #0000</div>
     <div id="recordeNota"></div>
@@ -102,19 +103,21 @@
   <h2 id="faultTitle">O 3D parou</h2>
   <p id="faultMsg"></p>
   <code id="faultCode"></code>
-  <p>Se repetir, mande esse texto pra mim. Sombras em "média" ou "off" no menu costuma resolver quando é a placa de vídeo.</p>
+  <p>Se repetir, mande esse texto pra mim. Qualidade "média" ou "baixa" no menu costuma resolver quando é a placa de vídeo.</p>
   <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
     <button id="faultRetry">Tentar continuar</button>
     <button id="faultReload" class="ghost">Recarregar</button>
   </div>
 </div></div>
 
-<div id="loading">Modelando o terreno…</div>
+<div id="loading"><div id="loadMsg">Modelando o terreno…</div><div id="loadBar"><i></i></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="render/vendor/three.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"></script>
 <script src="nucleo/mundo.js"></script>
 <script src="render/renderer.js"></script>
+<script src="ativos/manifesto.js"></script>
+<script src="ativos/ativos.js"></script>
 <script src="clima/clima.js"></script>
 <script src="render/reflexo.js"></script>
 <script src="terreno/altura.js"></script>

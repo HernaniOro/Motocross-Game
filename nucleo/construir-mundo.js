@@ -20,7 +20,6 @@ function buildWorld(){
   buildHeightmap();
   terrainMesh=makeTerrainMesh();world.add(terrainMesh);
   decorate();
-  linearizar(world);
   buildMapPath();
   el('seedNote').textContent='pista #'+seed+' · '+Math.round(totalLen)+' m · '+features.length+' obstáculos';
   el('seedInput').value=seed;
