@@ -124,6 +124,48 @@ const QUEBRAS = [
     de: "if(r.remoto&&typeof d.m[r.idx]==='number')r.best=d.m[r.idx];", para: '' },
   { jornada: '14', o_que: 'resultado do convidado com o tempo dele, não o do anfitrião',
     de: "if(typeof tempoDoVencedor==='number')restam[0].raceT=tempoDoVencedor;", para: '' },
+  { jornada: '15', teste: 'pontos:', o_que: '7º lugar passa a valer 13 pontos',
+    de: 'PONTOS_CAMP=[25,22,20,18,16,15,14]', para: 'PONTOS_CAMP=[25,22,20,18,16,15,13]' },
+  { jornada: '15', teste: 'desempate:', o_que: 'desempate deixa de contar vitórias e 2ºs lugares',
+    de: 'for(let k=0;k<a.col.length;k++)if(a.col[k]!==b.col[k])return b.col[k]-a.col[k];', para: '' },
+  { jornada: '15', teste: 'desempate:', o_que: 'desempate deixa de olhar os pontos da última etapa',
+    de: 'if(a.ult!==b.ult)return b.ult-a.ult;', para: '' },
+  { jornada: '15', teste: 'desempate:', o_que: 'desempate deixa de olhar a última corrida',
+    de: 'if(a.ultPos!==b.ultPos)return a.ultPos-b.ultPos;', para: '' },
+  { jornada: '15', teste: 'código do campeonato:', o_que: 'o código passa a sortear outras etapas',
+    de: '(cod^0x43414D50)', para: '(cod^0x43414D51)' },
+  { jornada: '15', teste: 'salvo de campeonato', o_que: 'salvo com etapa além do fim passa a ser aceito',
+    de: 'campInteiro(o.etapa,0,o.etapas-1)', para: 'campInteiro(o.etapa,0,99)' },
+  { jornada: '15', teste: '3 etapas:', o_que: 'etapa concluída deixa de ser salva',
+    de: "if(!CAMP.online)gravarProgresso('campeonato',CAMP.prox?campParaSalvar():null);", para: '' },
+  { jornada: '15', teste: '3 etapas:', o_que: 'campeonato encerrado continua no salvo',
+    de: "CAMP.prox?campParaSalvar():null", para: 'campParaSalvar()' },
+  { jornada: '15', teste: '2 baterias', o_que: 'a 1ª bateria já conta como etapa concluída',
+    de: 'if(campProxima()){', para: 'campProxima();{' },
+  { jornada: '15', teste: 'online: o anfitrião', o_que: 'convidado pontua sozinho, sem esperar a ordem oficial',
+    de: 'if(campConvidado())return;\n    pontuarCorrida', para: 'pontuarCorrida' },
+  { jornada: '15', teste: 'online: o anfitrião', o_que: 'anfitrião deixa de esperar os convidados',
+    de: '>=CAMP_ESPERA;', para: '>=0;' },
+  { jornada: '15', teste: 'online: o anfitrião', o_que: 'anfitrião espera para sempre quem não chega',
+    de: 'return RACE.since-Math.max.apply(null,humans.map(h=>h.finishT))>=CAMP_ESPERA;', para: 'return false;' },
+  { jornada: '15', teste: 'online: o anfitrião', o_que: 'anfitrião deixa de ver o convidado cruzar a linha',
+    de: "if(!rd.finished&&RACE.state!=='done'&&this.voltaCompleta(rd))finishRider(rd);", para: '' },
+  { jornada: '15', teste: 'online: o anfitrião', o_que: 'a largada do campeonato volta a ser a mensagem go da corrida',
+    de: "return {t:'etapa',cod:CAMP.cod", para: "return {t:'go',cod:CAMP.cod" },
+  { jornada: '15', teste: 'menu:', o_que: 'código inválido passa a largar um campeonato',
+    de: "if(!campInteiro(cod,1,99999999)){campNota(CAMP_COD_INVALIDO,'#D23B22');return;}", para: '' },
+  { jornada: '15', teste: 'menu:', o_que: 'código inválido digitado é trocado por um sorteado',
+    de: 'CAMP.opc.cod===null)CAMP.opc.cod=Math', para: '!CAMP.opc.cod)CAMP.opc.cod=Math' },
+  { jornada: '15', teste: 'armazenamento bloqueado', o_que: 'sem o salvo o campeonato deixa de continuar na mesma sessão',
+    de: 'if(CAMP.ativo&&CAMP.online===online)return {etapa:CAMP.retomar,etapas:CAMP.etapas,salvo:null};', para: '' },
+  { jornada: '15', teste: 'online: o anfitrião', o_que: 'convidado deixa de ver os outros cruzarem a linha',
+    de: 'if(!rd.finished&&RACE.state', para: 'if(NET.host&&!rd.finished&&RACE.state' },
+  { jornada: '15', teste: 'online: a contagem', o_que: 'convidado começa a contagem inteira depois de montar a pista',
+    de: '    RACE.t=Math.max(0,RACE.t-(performance.now()-chegou)/1000);\n', para: '' },
+  { jornada: '15', teste: 'online: quem cruza', o_que: 'chegada nos segundos finais deixa de contar',
+    de: "RACE.state!=='done'&&this.voltaCompleta", para: "RACE.state==='running'&&this.voltaCompleta" },
+  { jornada: '15', teste: 'online: quem entra depois', o_que: 'quem entra depois passa a largar no campeonato',
+    de: 'if(NET.meuIdx>=o.nHuman){', para: 'if(false){' },
 ];
 
 const so = process.argv[2];
@@ -140,11 +182,17 @@ for (const [n, q] of QUEBRAS.entries()) {
   }
   fs.writeFileSync(alvos[0], fs.readFileSync(alvos[0], 'utf8').replace(q.de, q.para));
   const copia = path.join(dir, 'index.html');
-  const r = spawnSync('npx', ['playwright', 'test', 'testes/' + q.jornada, '--reporter=line', '--workers=1'], {
+  // uma quebra pode dizer qual teste da jornada a percebe, para não rodar os outros
+  const filtro = q.teste ? ['-g', q.teste] : [];
+  const r = spawnSync('npx', ['playwright', 'test', 'testes/' + q.jornada, '--reporter=line', '--workers=1', ...filtro], {
     cwd: raiz, env: Object.assign({}, process.env, { DIRT_LINE_HTML: copia }), encoding: 'utf8',
   });
   const linhas = (r.stdout + r.stderr).split('\n');
   const motivo = linhas.find(l => /Error:|Expected|Timeout/.test(l)) || '';
+  // um filtro que não acha teste nenhum também sai com erro, e não prova nada
+  if (/No tests found/.test(r.stdout + r.stderr)) {
+    console.log(q.jornada, 'ERRO: nenhum teste rodou para', q.o_que); falhou = true; continue;
+  }
   const ok = r.status !== 0;
   console.log((ok ? 'FALHOU como devia' : 'NÃO FALHOU').padEnd(18), q.jornada, q.o_que, '|', motivo.trim().slice(0, 110));
   if (!ok) falhou = true;

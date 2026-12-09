@@ -33,6 +33,8 @@ function refreshMenu(){
     v=>{applyClima(v);});
   elimNota();
   el('diaNota').textContent='A pista de hoje é a #'+codigoDoDia()+', a mesma para todos.';
+  el('go').textContent=modo.rotuloLargar||'Largar';
+  MODOS.forEach(m=>{if(m.menu)m.menu();});
   el('ctrlHint').textContent=(pilotosDoModo().humanos>1)
     ? 'P1: W A S D · P2: setas · C e V trocam a câmera'
     : 'W A S D ou setas · C troca a câmera';
@@ -50,9 +52,10 @@ el('btnSair').addEventListener('click',function(){
   netFechar();NET.ligado=false;NET.host=false;NET.meuIdx=0;
   netLog('Jogo local. Para correr com amigos pela internet, crie uma sala e passe o código.');
 });
-el('resAgain').addEventListener('click',startRace);
+el('resAgain').addEventListener('click',function(){if(modo.seguir)modo.seguir();else startRace();});
 el('resMenu').addEventListener('click',function(){
   mostrarRecorde();
+  refreshMenu();
   el('results').classList.remove('on');
   el('menu').classList.remove('hide');
   el('hud').classList.remove('on');

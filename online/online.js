@@ -114,6 +114,7 @@ function netRecebe(d,c){
     }
     return;
   }
+  if(MODOS.some(m=>m.mensagem&&m.mensagem(d)))return;
   if(modo.rede)modo.rede(d,c);
 }
 

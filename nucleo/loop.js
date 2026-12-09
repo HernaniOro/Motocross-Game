@@ -60,7 +60,7 @@ function frame(now){
         aiControl(r,dt);
       }
       passoDeFisica(dt,riders);
-      for(let i=0;i<riders.length;i++)if(riders[i].remoto&&!riders[i].fora)interpolaRemoto(riders[i],dt);
+      for(let i=0;i<riders.length;i++)if(riders[i].remoto&&!riders[i].fora){interpolaRemoto(riders[i],dt);if(modo.remoto)modo.remoto(riders[i]);}
       netTick(dt);
       for(let i=0;i<riders.length;i++)updateVisual(riders[i],dt);
       updateDust(dt);updateRoost(dt);

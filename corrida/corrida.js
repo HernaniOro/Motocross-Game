@@ -62,6 +62,7 @@ function setupRace(){
   buildCameras();
   gridPlace();
   RACE.novoRecorde=false;
+  el('modoLinha').hidden=true;
   modo.preparar();
   RACE.state='countdown';RACE.t=3.6;RACE.since=0;
   layoutHUD();
@@ -112,7 +113,10 @@ function finishRider(rd){
   rd.finished=true;rd.finishT=rd.raceT;
   rd.place=riders.filter(r=>r.finished).length;
   if(rd.local)flash(rd.place+'º LUGAR — '+fmt(rd.finishT),rd.place===1?'#7DD37B':'#F2D024');
-  if(modo.corridaAcabou()&&RACE.state==='running'){RACE.state='ending';RACE.endT=3.5;}
+  encerrarSeAcabou();
+}
+function encerrarSeAcabou(){
+  if(RACE.state==='running'&&modo.corridaAcabou()){RACE.state='ending';RACE.endT=3.5;}
 }
 
 function positions(){

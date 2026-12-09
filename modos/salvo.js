@@ -33,6 +33,19 @@ function gravarSalvo(o){
   catch(e){return false;}
 }
 
+// O progresso de um modo que continua outro dia (uma entrada por id de modo); dados=null apaga.
+function lerProgresso(id){
+  const p=lerSalvo().progresso[id];
+  return (p&&typeof p==='object')?p:null;
+}
+function gravarProgresso(id,dados){
+  if(salvoMaisNovo())return false;
+  const s=lerSalvo();
+  if(dados===null)delete s.progresso[id];
+  else s.progresso[id]=dados;
+  return gravarSalvo(s);
+}
+
 function recordeDaPista(codigo){
   const t=lerSalvo().recordes[codigo];
   return (typeof t==='number'&&isFinite(t)&&t>0)?t:null;

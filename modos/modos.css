@@ -20,3 +20,29 @@ body[data-modo="eliminacao"] #timing .so-eliminacao{display:flex}
   font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   border-left-color:var(--red);white-space:nowrap}
 #elimAviso.on{display:block}
+
+/* ---------- campeonato ---------- */
+/* linha do painel que cada modo preenche */
+#modoValor{font-family:var(--mono);font-size:15px;font-weight:700}
+
+/* menu do campeonato */
+#campCod{width:88px;padding:8px 10px;background:transparent;border:1px solid rgba(244,240,230,.25);
+  color:var(--chalk);font-family:var(--mono);font-size:12px;font-weight:700}
+#campNota{margin-top:16px;font-size:11px;color:rgba(244,240,230,.45);font-family:var(--mono)}
+
+/* resultado com a classificação do campeonato ao lado */
+#results.largo .box{width:min(860px,100%)}
+#results.largo #resCorpo{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:start}
+#resExtra h3{margin-top:18px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--hivis)}
+#results #resExtra table{margin-top:10px}
+@media (max-width:760px){ #results.largo #resCorpo{grid-template-columns:1fr} }
+
+/* pódio */
+.podio{display:flex;align-items:flex-end;gap:8px;margin-top:20px;font-family:var(--mono)}
+.podio div{flex:1;text-align:center;padding:10px 6px 12px;background:rgba(244,240,230,.08);
+  border-top:3px solid rgba(244,240,230,.4)}
+.podio .p1{padding-bottom:48px;border-color:var(--hivis);background:rgba(242,208,36,.12);color:var(--hivis)}
+.podio .p2{padding-bottom:28px}
+.podio b{display:block;font-size:22px}
+.podio span{display:block;font-size:13px;font-weight:700;margin-top:2px}
+.podio i{font-style:normal;font-size:11px;opacity:.7}

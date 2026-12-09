@@ -10,6 +10,7 @@ addEventListener('visibilitychange',function(){
 function pause(){
   running=false;
   mostrarRecorde();
+  refreshMenu();
   el('menu').classList.remove('hide');
   el('hud').classList.remove('on');
   silenciar();
@@ -24,7 +25,7 @@ function iniciarCorrida(vindoDaRede){
   setupRace();
   running=true;last=performance.now();acc=0;
   if(NET.ligado&&NET.host&&!vindoDaRede){netModo();
-    netEnviar({t:'go',laps:RACE.laps,nAI:RACE.nAI,nHum:NET.conns.length+1});}
+    netEnviar(modo.avisoDeLargada?modo.avisoDeLargada():{t:'go',laps:RACE.laps,nAI:RACE.nAI,nHum:NET.conns.length+1});}
 }
 function startRace(){
   if(NET.ligado&&!NET.host){
@@ -33,6 +34,6 @@ function startRace(){
   }
   if(NET.ligado&&NET.host)RACE.nHuman=NET.conns.length+1;
   if(modo.podeLargar&&!modo.podeLargar())return;
-  iniciarCorrida(false);
+  if(modo.largar)modo.largar();else iniciarCorrida(false);
 }
 

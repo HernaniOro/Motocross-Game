@@ -69,8 +69,21 @@ function updateHUD(dt){
 function showResults(){
   running=false;
   const arr=positions();
-  el('resTable').innerHTML=modo.resultado(arr);
-  el('resRecorde').hidden=!RACE.novoRecorde;
+  if(modo.fim)modo.fim(arr);
+  const tela=modo.resultado(arr);
+  pintarResultado(typeof tela==='string'?{tabela:tela}:tela);
+}
+// tela: o que resultado() de um modo devolve (ver modos/modos.js)
+function pintarResultado(tela){
+  el('resTitulo').textContent=tela.titulo||'Resultado';
+  el('resSub').textContent=tela.sub||'Corrida encerrada.';
+  el('resTable').innerHTML=tela.tabela;
+  el('resTable').hidden=!tela.tabela;
+  el('resExtra').innerHTML=tela.extra||'';
+  el('resAgain').hidden=tela.seguir===null;
+  el('resAgain').textContent=tela.seguir||'Correr de novo';
+  el('resRecorde').hidden=!RACE.novoRecorde||!!tela.semRecorde;
+  el('results').classList.toggle('largo',!!(tela.tabela&&tela.extra));
   el('results').classList.add('on');
 }
 

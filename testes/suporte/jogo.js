@@ -112,6 +112,22 @@ class Jogo {
   }
   // estado do controle i: eixos [esq X, esq Y, dir X, dir Y] e botões {índice: valor}
   controle(i, estado = {}) { return this.page.evaluate(([i, e]) => window.__controle(i, e), [i, estado]); }
+  // largada que antes monta outra pista (uma etapa de campeonato): espera o mundo e a corrida começar
+  async esperarLargada() {
+    await this.page.waitForFunction(() => document.getElementById('loading').classList.contains('hide')
+      && document.getElementById('menu').classList.contains('hide')
+      && !document.getElementById('results').classList.contains('on'), null, { timeout: 60000, polling: 50 });
+    await this.avancar(1);
+  }
+  // avança até a tela de resultado aparecer; devolve os segundos de jogo que passaram
+  async ateResultado(maxS = 300, passoS = 5) {
+    for (let s = 0; s < maxS; s += passoS) {
+      if (await this.visivel('#results')) return s;
+      await this.avancar(passoS * 1000);
+    }
+    if (await this.visivel('#results')) return maxS;
+    throw new Error('a corrida não acabou em ' + maxS + ' s');
+  }
   tecla(code) { return this.page.keyboard.press(code); }
   baixar(code) { return this.page.keyboard.down(code); }
   soltar(code) { return this.page.keyboard.up(code); }
