@@ -1,0 +1,51 @@
+// Prova que cada jornada percebe quando o que ela vigia é quebrado: aplica uma
+// quebra deliberada numa cópia do jogo, roda só aquela jornada e exige falha.
+// Uso: npm run quebrar [numero-da-jornada]
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
+
+const raiz = path.resolve(__dirname, '..', '..');
+const original = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
+
+const QUEBRAS = [
+  { jornada: '01', o_que: 'raio da pista 36 → 30 (traçado muda)',
+    de: 'const r=142+36*Math.sin(a*2+ph[0])', para: 'const r=142+30*Math.sin(a*2+ph[0])' },
+  { jornada: '02', o_que: 'luz ambiente do clima Nublado 0.95 → 2.4',
+    de: 'hemiC:0xC2C7CA,hemiG:0x6E6656,hemiI:0.95', para: 'hemiC:0xC2C7CA,hemiG:0x6E6656,hemiI:2.4' },
+  { jornada: '03', o_que: 'velocidade máxima 33 → 33.5',
+    de: 'MAXSPD=33,', para: 'MAXSPD=33.5,' },
+  { jornada: '04', o_que: 'câmera longe 9.8 m → 13 m',
+    de: 'near?5.9:9.8', para: 'near?5.9:13' },
+  { jornada: '05', o_que: 'P2 também acelera com a tecla W',
+    de: "{u:['ArrowUp'],d:['ArrowDown']", para: "{u:['ArrowUp','KeyW'],d:['ArrowDown']" },
+  { jornada: '06', o_que: 'sala aceita 4 conexões em vez de 3',
+    de: 'if(NET.conns.length>=3){c.close();return;}', para: 'if(NET.conns.length>=4){c.close();return;}' },
+  { jornada: '07', o_que: 'botão direito do toque vira esquerdo',
+    de: "bindTouch('tR','r')", para: "bindTouch('tR','l')" },
+  { jornada: '08', o_que: 'menu deixa de baixar CPUs de 5 para 4 com 2 jogadores',
+    de: 'if(v===2&&RACE.nAI>4)RACE.nAI=4;', para: '' },
+  { jornada: '09', o_que: 'loop só desiste no 6º erro seguido, não no 4º',
+    de: 'else if(errStreak>=4){', para: 'else if(errStreak>=6){' },
+];
+
+const so = process.argv[2];
+const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'dirt-line-quebrar-'));
+let falhou = false;
+for (const q of QUEBRAS) {
+  if (so && q.jornada !== so) continue;
+  if (original.split(q.de).length !== 2) { console.log(q.jornada, 'ERRO: trecho a quebrar não é único'); falhou = true; continue; }
+  const copia = path.join(pasta, 'index-' + q.jornada + '.html');
+  fs.writeFileSync(copia, original.replace(q.de, q.para));
+  const r = spawnSync('npx', ['playwright', 'test', 'testes/' + q.jornada, '--reporter=line', '--workers=1'], {
+    cwd: raiz, env: Object.assign({}, process.env, { DIRT_LINE_HTML: copia }), encoding: 'utf8',
+  });
+  const linhas = (r.stdout + r.stderr).split('\n');
+  const motivo = linhas.find(l => /Error:|Expected|Timeout/.test(l)) || '';
+  const ok = r.status !== 0;
+  console.log((ok ? 'FALHOU como devia' : 'NÃO FALHOU').padEnd(18), q.jornada, q.o_que, '|', motivo.trim().slice(0, 110));
+  if (!ok) falhou = true;
+}
+fs.rmSync(pasta, { recursive: true, force: true });
+process.exit(falhou ? 1 : 0);
