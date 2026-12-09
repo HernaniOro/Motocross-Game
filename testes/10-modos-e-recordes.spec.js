@@ -94,21 +94,23 @@ test('um salvo de versão mais nova não é sobrescrito', async ({ abrir }) => {
   expect(await j.page.evaluate(() => localStorage.getItem('dirtline'))).toBe(novo);
 });
 
-// Passar de ré pela linha não pode virar recorde: a moto é posta antes e depois da linha
-// porque dirigir de ré por cima dela com as teclas não é repetível.
+// Frear com a moto parada não a faz andar de ré (a velocidade fica em torno de 0,4 m/s),
+// então a passagem de ré pela linha só se reproduz pondo a moto antes e depois dela.
 test('volta com passagem de ré pela linha não vira recorde', async ({ abrir }) => {
   const j = await abrir();
+  await j.page.evaluate(() => localStorage.setItem('dirtline',
+    JSON.stringify({ v: 1, recordes: { 4821: 30.5 }, progresso: {} })));
   await j.codigo(4821);
   await j.largar();
   await j.avancar(4500);
-  const passar = (i) => j.page.evaluate(i => {
+  const por = (i) => j.page.evaluate(i => {
     const p = P[(i + SAMP) % SAMP];
     S.pos.set(p.x, terrainH(p.x, p.z), p.z);
   }, i);
-  await j.page.evaluate(() => { S.crossings = 2; S.lapT = 0; });
-  await passar(40); await j.avancar(50);        // depois da linha
-  await passar(-40); await j.avancar(50);       // de volta antes dela: de ré
-  await passar(40); await j.avancar(50);        // à frente de novo: cruza a linha
-  expect(await j.page.evaluate(() => recordeDaPista(seed))).toBeNull();
-  expect(await j.page.evaluate(() => RACE.novoRecorde)).toBe(false);
+  await j.page.evaluate(() => { S.crossings = 2; });
+  await por(40); await j.avancar(50);           // depois da linha
+  await por(-40); await j.avancar(50);          // de volta antes dela: de ré
+  await por(40); await j.avancar(50);           // à frente de novo: cruza a linha com poucos segundos de volta
+  await j.tecla('Escape');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:30.50');
 });
