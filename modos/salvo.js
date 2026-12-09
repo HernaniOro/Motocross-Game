@@ -6,6 +6,14 @@
 const CHAVE_SALVO='dirtline';
 const VERSAO_SALVO=1;
 
+// Um salvo de versão mais nova que esta (outra aba ou cópia antiga do jogo) nunca é sobrescrito.
+function salvoMaisNovo(){
+  try{
+    const o=JSON.parse(localStorage.getItem(CHAVE_SALVO));
+    return !!o&&typeof o.v==='number'&&o.v>VERSAO_SALVO;
+  }catch(e){return false;}
+}
+
 function salvoVazio(){return {v:VERSAO_SALVO,recordes:{},progresso:{}};}
 
 // localStorage lança em janela anônima ou com dados bloqueados, e o texto guardado
@@ -32,7 +40,7 @@ function recordeDaPista(codigo){
 // Devolve true só quando a volta virou o recorde e ficou realmente guardada:
 // sem armazenamento não há "NOVO RECORDE" para mostrar.
 function registrarVolta(codigo,tempo){
-  if(!(tempo>0)||!isFinite(tempo))return false;
+  if(!(tempo>0)||!isFinite(tempo)||salvoMaisNovo())return false;
   const s=lerSalvo();
   const antigo=s.recordes[codigo];
   if(typeof antigo==='number'&&antigo<=tempo)return false;

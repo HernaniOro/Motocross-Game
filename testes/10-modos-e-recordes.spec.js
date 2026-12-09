@@ -1,5 +1,5 @@
 // Jornada 10: a linha Modo do menu e o recorde de volta de cada pista, guardado no navegador.
-// Fonte: plano MOG-14, parte 1 (Corrida continua o modo padrão; recorde por código de pista).
+// Fonte: plano dos modos, parte 1 (Corrida continua o modo padrão; recorde por código de pista).
 const { test, expect } = require('./suporte/jogo');
 const teclas = require('./dados/p1-teclas.json');
 
@@ -23,6 +23,7 @@ const voltarAoMenu = j => j.clicar('#resMenu');
 test('menu: Modo começa em Corrida e mostra as opções da corrida', async ({ abrir }) => {
   const j = await abrir({ viewport: { width: 1280, height: 720 } });
   expect(await ligados(j, 'optModo')).toEqual(['Corrida']);
+  expect(await j.page.evaluate(() => !document.getElementById('optLaps').closest('.optrow').hidden)).toBe(true);
   expect(await j.visivel('#optLaps')).toBe(true);
   expect(await j.texto('#recordeNota')).toBe('');
 });
@@ -82,4 +83,32 @@ test('dados corrompidos ou de outra versão são ignorados', async ({ abrir }) =
   }
   await correr(j);
   expect(await aviso(j)).toBe(true);
+});
+
+test('um salvo de versão mais nova não é sobrescrito', async ({ abrir }) => {
+  const j = await abrir();
+  const novo = JSON.stringify({ v: 2, recordes: { 4821: 99 }, modos: 'futuro' });
+  await j.page.evaluate(v => localStorage.setItem('dirtline', v), novo);
+  await correr(j);
+  expect(await aviso(j)).toBe(false);
+  expect(await j.page.evaluate(() => localStorage.getItem('dirtline'))).toBe(novo);
+});
+
+// Passar de ré pela linha não pode virar recorde: a moto é posta antes e depois da linha
+// porque dirigir de ré por cima dela com as teclas não é repetível.
+test('volta com passagem de ré pela linha não vira recorde', async ({ abrir }) => {
+  const j = await abrir();
+  await j.codigo(4821);
+  await j.largar();
+  await j.avancar(4500);
+  const passar = (i) => j.page.evaluate(i => {
+    const p = P[(i + SAMP) % SAMP];
+    S.pos.set(p.x, terrainH(p.x, p.z), p.z);
+  }, i);
+  await j.page.evaluate(() => { S.crossings = 2; S.lapT = 0; });
+  await passar(40); await j.avancar(50);        // depois da linha
+  await passar(-40); await j.avancar(50);       // de volta antes dela: de ré
+  await passar(40); await j.avancar(50);        // à frente de novo: cruza a linha
+  expect(await j.page.evaluate(() => recordeDaPista(seed))).toBeNull();
+  expect(await j.page.evaluate(() => RACE.novoRecorde)).toBe(false);
 });
