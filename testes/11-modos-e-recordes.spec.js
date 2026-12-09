@@ -1,4 +1,4 @@
-// Jornada 10: a linha Modo do menu e o recorde de volta de cada pista, guardado no navegador.
+// Jornada 11: a linha Modo do menu e o recorde de volta de cada pista, guardado no navegador.
 // Fonte: plano dos modos, parte 1 (Corrida continua o modo padrão; recorde por código de pista).
 const { test, expect } = require('./suporte/jogo');
 const teclas = require('./dados/p1-teclas.json');
