@@ -73,7 +73,7 @@ function makeTerrainMesh(){
   const mat=new THREE.MeshStandardMaterial({
     vertexColors:true,map:dirtTex,normalMap:dirtNrm,
     normalScale:new THREE.Vector2(0.9,0.9),
-    roughnessMap:dirtTex,roughness:0.95,metalness:0.0});
+    roughnessMap:dirtRough,roughness:0.95,metalness:0.0});
   const mesh=new THREE.Mesh(g,mat);
   mesh.receiveShadow=true;
   mesh.castShadow=true;          // o relevo passa a projetar sombra: rampas e morros ganham volume

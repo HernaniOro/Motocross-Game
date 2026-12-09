@@ -2,7 +2,7 @@
 
 /* ------------------------------------------------------------------ poeira */
 let dust,dustPos,dustVel,dustLife,DN=340,dcur=0;
-// as cores dos sprites foram pintadas quando o three tratava o canvas como linear; estas são as mesmas luzes, agora declaradas em sRGB
+// as cores dos sprites estão calibradas para toneMappingExposure=2.7 (valores antigos × 1.9/2.7, em sRGB): refaça a conta se a exposição mudar
 function texturaCor(cv){const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
 function buildDust(){
   const cv=document.createElement('canvas');cv.width=64;cv.height=64;
