@@ -53,7 +53,7 @@ Como o resultado fica repetível, em `testes/suporte/`:
 - `jogo.js`: abre a página, serve o three.js e o PeerJS de `node_modules` nos endereços do CDN, desliga o desenho 3D enquanto avança quadros e liga só para a foto. Qualquer erro no console reprova o teste, salvo os que a jornada declara com `tirarErros()`.
 - `peer-falso.js` e `relay.js`: PeerJS de mentira; o Playwright encaminha as mensagens entre páginas.
 - `pagina.js` também finge os controles: `j.controle(i, {eixos, botoes})` muda o estado do controle `i` (jornada 12).
-- `gravar.js`: grava as teclas do P1 em `testes/dados/p1-teclas.json`, usadas na jornada 3. Regrave (`npm run gravar`) se a física ou a largada mudarem.
+- `gravar.js`: grava as teclas do P1 em `testes/dados/`: `p1-teclas.json`, a corrida inteira (jornadas 3 e 10), e `p1-teclas-contramao.json`, a mesma corrida com uma meia-volta depois da 1ª volta que passa pela linha na contramão e volta a cruzá-la (jornada 3). Regrave (`npm run gravar`) se a física ou a largada mudarem.
 - A semente do `Math.random` é refeita antes de cada ação que importa (código da pista, clima, largada); o passo é de 1/60 s.
 
 Fotos de referência ficam em `testes/fotos/` e vêm do Ubuntu do CI, porque fontes e rasterização mudam de sistema para sistema. Em outra máquina as fotos podem divergir por fonte; não as commite. Para atualizá-las de propósito (visual mudou de propósito): Actions > testes > Run workflow com "atualizar_fotos", baixe o artefato `fotos-de-referencia` para `testes/fotos/` e commite. Valores de HUD, tempos e tabelas escritos nos testes saem de uma corrida determinística; se a mudança de jogo for intencional, confirme a causa antes de retipá-los.

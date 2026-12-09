@@ -92,11 +92,13 @@ function gridPlace(){
 
 function onCrossLine(rd){
   rd.crossings++;
-  // uma volta em que a moto passou de ré pela linha guarda um tempo que não é de volta inteira
+  // depois de passar pela linha no sentido contrário (de ré ou na contramão), cruzá-la para a
+  // frente só devolve a volta descontada: não é volta nova, e o tempo segue desde a passagem anterior
   const nula=rd.lapNula;rd.lapNula=false;
   if(rd.crossings===1){rd.lapT=0;return;}          // cruzou a linha na largada
+  if(nula)return;
   const lt=rd.lapT;
-  if(rd.local&&!nula&&registrarVolta(seed,lt))RACE.novoRecorde=true;
+  if(rd.local&&registrarVolta(seed,lt))RACE.novoRecorde=true;
   if(rd.best===null||lt<rd.best){rd.best=lt;if(rd.human)flash('MELHOR VOLTA '+fmt(lt),'#F2D024');}
   else if(rd.human)flash('VOLTA '+fmt(lt));
   rd.lapT=0;
