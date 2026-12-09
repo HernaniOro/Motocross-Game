@@ -5,7 +5,6 @@ Corrida de motocross em 3D (three.js r187, guardado em `render/vendor/`, e PeerJ
 ## Onde fica cada coisa
 
 `index.html` guarda só a página (HTML), os `<link>` de CSS e os `<script>` na ordem de carga. O código mora em 19 pastas, uma por feature, e as pastas que têm estilo próprio (`nucleo`, `hud`, `corrida`, `modos`, `menu`, `controles`, `render` e `ativos`) guardam o CSS em `<pasta>/<pasta>.css`:
-
 | Pasta | O que tem | Funções principais |
 | --- | --- | --- |
 | `nucleo/` | constantes e dados do mundo, montagem do mundo, loop de quadros, pausa e largada, boot | `frame`, `sanityCheck`, `buildWorld`, `pause`, `startRace` |
@@ -41,8 +40,7 @@ Regras:
 
 ## Como testar
 
-Os testes são 14 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, e a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável. A jornada 14 (eliminação) sabe onde a câmera está pelo ouvinte do áudio de mentira (`window.__somLer().ouvinte`), que o jogo põe na câmera.
-
+Os testes são 14 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável, e a jornada 14 (ativos), que chama `Ativos` direto.
 - `npm ci` e `npx playwright install chromium` uma vez; depois `npm test` (perto de 1 minuto na máquina local, menos de 5 no CI).
 - Uma jornada só: `npx playwright test testes/03`.
 - `npm run quebrar` aplica as quebras deliberadas de cada jornada (e do banco de medidas), uma por vez, numa cópia do jogo e exige que a jornada falhe. Rode depois de mexer nos testes.
@@ -60,7 +58,7 @@ Como o resultado fica repetível, em `testes/suporte/`:
 - `gravar.js`: grava as teclas do P1 em `testes/dados/`: `p1-teclas.json`, a corrida inteira (jornadas 3 e 10), e `p1-teclas-contramao.json`, a mesma corrida com uma meia-volta depois da 1ª volta que passa pela linha na contramão e volta a cruzá-la (jornada 3). Regrave (`npm run gravar`) se a física ou a largada mudarem.
 - A semente do `Math.random` é refeita antes de cada ação que importa (código da pista, clima, largada); o passo é de 1/60 s.
 
-O three.js sorteia um UUID por objeto criado com `Math.random`, então subir a versão dele ou criar objetos a mais desloca a sequência das CPUs: a jornada 3 manteve o tempo do P1 e mudou posições e tempos das CPUs na troca da r128 para a r187. A jornada 13 é a exceção à regra de só olhar a tela: chama `Ativos` direto, porque ainda não há modelo no jogo.
+O three.js sorteia um UUID por objeto criado com `Math.random`, então subir a versão dele ou criar objetos a mais desloca a sequência das CPUs: a jornada 3 manteve o tempo do P1 e mudou posições e tempos das CPUs na troca da r128 para a r187.
 
 Fotos de referência ficam em `testes/fotos/` e vêm do Ubuntu do CI, porque fontes e rasterização mudam de sistema para sistema. Em outra máquina as fotos podem divergir por fonte; não as commite. Para atualizá-las de propósito (visual mudou de propósito): Actions > testes > Run workflow com "atualizar_fotos", baixe o artefato `fotos-de-referencia` para `testes/fotos/` e commite. Valores de HUD, tempos e tabelas escritos nos testes saem de uma corrida determinística; se a mudança de jogo for intencional, confirme a causa antes de retipá-los.
 

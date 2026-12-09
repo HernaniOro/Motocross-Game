@@ -8,7 +8,7 @@ const vm = require('vm');
 const RAIZ = path.resolve(__dirname, '..', '..');
 // como nas jornadas, DIRT_LINE_HTML aponta para outra cópia do jogo (ver suporte/quebrar.js)
 const RAIZ_DO_JOGO = process.env.DIRT_LINE_HTML ? path.dirname(process.env.DIRT_LINE_HTML) : RAIZ;
-const THREE = require(path.join(RAIZ, 'node_modules/three/build/three.min.js'));
+const THREE = require(path.join(RAIZ, 'node_modules/three/build/three.cjs'));
 const ENTRAM = ['nucleo/mundo.js', 'pista/', 'terreno/altura.js', 'terreno/mapa-de-altura.js', 'fisica/'];
 
 // O que a física chama fora dessas pastas: efeitos, som, aviso na tela e volta contada.
