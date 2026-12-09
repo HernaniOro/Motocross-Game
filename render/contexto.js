@@ -4,7 +4,7 @@
 canvas.addEventListener('webglcontextlost',function(e){
   e.preventDefault();
   ctxLost=true;running=false;
-  if(eng&&AC){try{eng.master.gain.value=0;}catch(er){}}
+  try{silenciar();}catch(er){}
   showFault('A placa de vídeo derrubou o contexto 3D. Isso costuma ser driver, memória de vídeo ou troca de GPU — não é a pista.','webglcontextlost');
 },false);
 

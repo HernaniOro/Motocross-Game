@@ -148,7 +148,7 @@ class Jogo {
       return n ? { x: +(sx / n).toFixed(1), y: +(sy / n).toFixed(1), n } : null;
     }, hex);
   }
-  som() { return this.page.evaluate(() => JSON.parse(JSON.stringify(window.__som))); }
+  som() { return this.page.evaluate(() => JSON.parse(JSON.stringify(window.__somLer()))); }
   tirarErros() { const e = this.erros; this.erros = []; return e; }
 }
 
