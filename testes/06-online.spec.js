@@ -79,6 +79,55 @@ test('convidado recebe pista e clima, larga junto e vê o anfitrião; a 4ª cone
   await conv.foto('convidado-na-corrida.png');
 });
 
+// O convidado não é o riders[0]: painel, envio pela rede e as teclas R e C têm de seguir a moto dele.
+test('convidado pilota a própria moto: o painel é dele, o anfitrião o vê andar e R e C valem para ela', async ({ abrir }) => {
+  const relay = new Relay();
+  const host = await abrir({ semente: 11, peer: 'falso', relay });
+  const conv = await abrir({ semente: 222, peer: 'falso', relay });
+  await host.clicar('#btnCriar');
+  await relay.quieto();
+  const sala = (await status(host)).match(/^Sala (\w{5}) /)[1];
+  await conv.page.fill('#salaInput', sala);
+  await conv.clicar('#btnEntrar');
+  await relay.quieto();
+  await host.semear(7777);
+  await host.clicar('#go');
+  await relay.quieto();
+
+  // só o anfitrião acelera: o convidado, sem acelerar, só desce a rampa da largada e todos passam por ele
+  await host.baixar('KeyW');
+  await andar(relay, [host, conv], 7000);
+  const doHost = (await host.hud()).kmh;
+  expect(doHost).toBeGreaterThan(40);
+  const doConvidado = await conv.hud();
+  expect(doConvidado.kmh).toBeLessThan(doHost - 30);
+  expect(doConvidado.posicao).toBe('5º de 5');
+
+  // o convidado acelera: o anfitrião vê a seta azul dele sair da largada, no mesmo lugar que o convidado vê
+  const AZUL_P2 = 0x1F5FD0;
+  const largada = await host.centroDaCor(AZUL_P2);
+  await conv.baixar('KeyW');
+  await andar(relay, [host, conv], 5000);
+  // o relay só entrega entre um passo e outro: com passos de 500 ms o anfitrião vê o convidado
+  // meio segundo atrasado (~7 px a 78 km/h); o último segundo em passos de 100 ms deixa ~2 px
+  await andar(relay, [host, conv], 1000, 100);
+  const veloz = (await conv.hud()).kmh;
+  expect(veloz).toBeGreaterThan(40);
+  const noHost = await host.centroDaCor(AZUL_P2);
+  const noConvidado = await conv.centroDaCor(AZUL_P2);
+  expect(Math.hypot(noHost.x - largada.x, noHost.y - largada.y)).toBeGreaterThan(15);
+  expect(Math.hypot(noConvidado.x - noHost.x, noConvidado.y - noHost.y)).toBeLessThan(8);
+
+  await conv.tecla('KeyR');                      // volta à pista com 6 m/s
+  await conv.avancar(20);
+  expect((await conv.hud()).kmh).toBeLessThan(veloz - 30);
+
+  await conv.tecla('KeyC');
+  await conv.avancar(500);
+  expect(await conv.texto('#toast')).toBe('CÂMERA: LONGE');
+  await conv.foto('convidado-camera-longe.png');
+});
+
 test('sala inexistente e código curto demais avisam o convidado', async ({ abrir }) => {
   const relay = new Relay();
   const conv = await abrir({ semente: 222, peer: 'falso', relay });
