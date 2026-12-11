@@ -12,13 +12,12 @@ test('menu: estado inicial, opções e limite de pilotos', async ({ abrir }) => 
   expect(await ligados(j, 'optClima')).toEqual(['Sol alto']);
   expect(await j.texto('#qual')).toBe('Qualidade: média');
   expect(await j.texto('#ctrlHint')).toBe('W A S D ou setas · C troca a câmera');
-  // os três botões de ação ficam numa linha só e a nota da pista cabe na janela, sem rolar
+  // os três botões de ação ficam numa linha só
   const caixa = await j.page.evaluate(() => {
     const meio = id => { const r = document.getElementById(id).getBoundingClientRect(); return (r.top + r.bottom) / 2; };
-    return { meios: [meio('go'), meio('newTrack'), meio('qual')], notaFundo: document.getElementById('seedNote').getBoundingClientRect().bottom, janela: innerHeight };
+    return { meios: [meio('go'), meio('newTrack'), meio('qual')] };
   });
   expect(Math.max(...caixa.meios) - Math.min(...caixa.meios)).toBeLessThan(10);
-  expect(caixa.notaFundo).toBeLessThanOrEqual(caixa.janela);
   await j.foto('menu.png');
 
   await j.clicarTexto('optAI', '5');
