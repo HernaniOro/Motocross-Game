@@ -1,15 +1,18 @@
 'use strict';
 
-function updateCamera(rd,cam,dt){
+// dono é o jogador da tela: o modo de câmera, o amortecimento e o tremor são dele,
+// mesmo quando a câmera segue a moto de outro (rd)
+function updateCamera(rd,cam,dt,dono){
   if(!cam)return;
+  dono=dono||rd;
   const f=_cf.set(Math.sin(rd.yaw),0,Math.cos(rd.yaw));
   const spd=clamp(Math.abs(rd.speed)/MAXSPD,0,1);
-  const C=rd.cam;
+  const C=dono.cam;
 
   // ---------------- capacete ----------------
   // preso na moto, mas a cabeça amortece o balanço: sem isso cada solavanco
   // joga a imagem inteira e a visão fica injogável
-  if(rd.camMode===2){
+  if(dono.camMode===2){
     const eyeY=rd.pos.y+1.74;
     C.fpY=C.fpOn?lerp(C.fpY,eyeY,1-Math.exp(-dt/0.07)):eyeY;
     C.fpP=C.fpOn?lerp(C.fpP,rd.pitch,1-Math.exp(-dt/0.20)):rd.pitch;
@@ -29,7 +32,7 @@ function updateCamera(rd,cam,dt){
   C.fpOn=false;
 
   // ---------------- perseguição ----------------
-  const near=(rd.camMode===0);
+  const near=(dono.camMode===0);
   let dist =near?5.9:9.8;
   let hgt  =near?2.35:4.2;
   const ahead=near?2.4:3.4;
@@ -60,10 +63,10 @@ function updateCamera(rd,cam,dt){
   else if(dh<minD){C.pos.x=rd.pos.x+dx/dh*minD;C.pos.z=rd.pos.z+dz/dh*minD;}
 
   cam.position.copy(C.pos);
-  if(rd.shake>0.01){
-    cam.position.x+=(Math.random()-0.5)*rd.shake*0.45;
-    cam.position.y+=(Math.random()-0.5)*rd.shake*0.45;
-    rd.shake*=Math.pow(0.02,dt);
+  if(dono.shake>0.01){
+    cam.position.x+=(Math.random()-0.5)*dono.shake*0.45;
+    cam.position.y+=(Math.random()-0.5)*dono.shake*0.45;
+    dono.shake*=Math.pow(0.02,dt);
   }
   look.copy(rd.pos).addScaledVector(f,ahead);
   look.y=rd.pos.y+1.3;

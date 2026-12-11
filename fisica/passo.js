@@ -9,7 +9,7 @@ function passoDeFisica(dt,pilotos){
   acc+=dt;
   let guard=0;
   while(acc>PASSO&&guard<8){
-    for(let i=0;i<pilotos.length;i++)if(!pilotos[i].remoto)physics(pilotos[i],PASSO);
+    for(let i=0;i<pilotos.length;i++)if(!pilotos[i].remoto&&!pilotos[i].fora)physics(pilotos[i],PASSO);
     acc-=PASSO;guard++;
   }
   if(guard>=8)acc=0;

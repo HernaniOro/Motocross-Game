@@ -2,6 +2,7 @@
 
 /* ------------------------------------------------------------------- queda */
 function respawn(rd){
+  if(rd.fora)return;
   const i=rd.lastIdx;
   rd.pos.set(P[i].x,terrainH(P[i].x,P[i].z),P[i].z);
   rd.yaw=Math.atan2(T[i].x,T[i].z);

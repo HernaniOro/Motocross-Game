@@ -82,6 +82,7 @@ function gridPlace(){
     r.progress=idx/SAMP;r.prevProgress=r.progress;r.crossings=0;
     r.raceProgress=r.progress;r.lapT=0;r.best=null;r.raceT=0;
     r.finished=false;r.finishT=0;r.place=0;r.lastIdx=idx;r.lapNula=false;
+    r.fora=false;r.foraOrdem=0;r.mesh.root.visible=r.mesh.shadow.visible=true;
     r.aiLine=(Math.random()*2-1)*0.5;r.aiTimer=Math.random()*2;
     r.gated=true;r.revs=0;r.throttle=0;r.brake=0;
     r.reaction=r.human?0:(0.10+Math.random()*0.45);   // reação humana das CPUs
@@ -110,7 +111,7 @@ function finishRider(rd){
   if(rd.finished)return;
   rd.finished=true;rd.finishT=rd.raceT;
   rd.place=riders.filter(r=>r.finished).length;
-  if(rd.human)flash(rd.place+'º LUGAR — '+fmt(rd.finishT),rd.place===1?'#7DD37B':'#F2D024');
+  if(rd.local)flash(rd.place+'º LUGAR — '+fmt(rd.finishT),rd.place===1?'#7DD37B':'#F2D024');
   if(modo.corridaAcabou()&&RACE.state==='running'){RACE.state='ending';RACE.endT=3.5;}
 }
 
@@ -120,6 +121,8 @@ function positions(){
     if(a.finished&&b.finished)return a.finishT-b.finishT;
     if(a.finished)return -1;
     if(b.finished)return 1;
+    // quem o modo tirou da corrida (fora) fica atrás de quem segue nela; saiu depois, fica na frente
+    if(a.fora||b.fora)return a.fora&&b.fora?b.foraOrdem-a.foraOrdem:(a.fora?1:-1);
     return b.raceProgress-a.raceProgress;
   });
   arr.forEach((r,i)=>{if(!r.finished)r.place=i+1;});
@@ -151,8 +154,9 @@ function updateRace(dt){
   }
   if(RACE.state==='running'||RACE.state==='ending'){
     RACE.since+=dt;
-    riders.forEach(r=>{if(!r.finished)r.raceT+=dt;});
+    riders.forEach(r=>{if(!r.finished&&!r.fora)r.raceT+=dt;});
     positions();
+    if(RACE.state==='running'&&modo.quadro)modo.quadro(dt);
   }
   if(RACE.state==='ending'){
     RACE.endT-=dt;                       // deixa quem está perto cruzar a linha

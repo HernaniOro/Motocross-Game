@@ -52,6 +52,8 @@ class Relay {
         this.conexoes[m.conn] = { a: origem, b: destino };
         this._entregar(origem, { k: 'aberta', conn: m.conn });
         this._entregar(destino, { k: 'entrada', conn: m.conn, de: m.de });
+      } else if (m.k === 'abrir') {
+        this._entregar(origem, { k: 'aberta', conn: m.conn });
       } else if (m.k === 'dados' || m.k === 'fechar') {
         const c = this.conexoes[m.conn];
         if (!c) return;

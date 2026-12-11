@@ -23,8 +23,8 @@ function iniciarCorrida(vindoDaRede){
   el('hud').classList.add('on');
   setupRace();
   running=true;last=performance.now();acc=0;
-  if(NET.ligado&&NET.host&&!vindoDaRede)
-    netEnviar({t:'go',laps:RACE.laps,nAI:RACE.nAI,nHum:NET.conns.length+1});
+  if(NET.ligado&&NET.host&&!vindoDaRede){netModo();
+    netEnviar({t:'go',laps:RACE.laps,nAI:RACE.nAI,nHum:NET.conns.length+1});}
 }
 function startRace(){
   if(NET.ligado&&!NET.host){
@@ -32,6 +32,7 @@ function startRace(){
     return;
   }
   if(NET.ligado&&NET.host)RACE.nHuman=NET.conns.length+1;
+  if(modo.podeLargar&&!modo.podeLargar())return;
   iniciarCorrida(false);
 }
 

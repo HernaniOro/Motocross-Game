@@ -127,7 +127,7 @@ function engineSound(dt){
   AUD.bus.gain.setTargetAtTime(muted?0:0.7,t,0.08);   // 0,7: motores, vento e público somados chegavam a 0,99 de pico, no limite do estalo
   const ouv=ouvinte();
   const h=giroMoto(H);
-  ajustarMotor(AUD.humano,h.f,volumeMotor(H,h.rpm));
+  ajustarMotor(AUD.humano,h.f,H.fora?0:volumeMotor(H,h.rpm));
 
   const v=clamp(H.speed/MAXSPD,0,1);
   AUD.vento.gain.gain.setTargetAtTime(0.42*Math.pow(v,1.6)*(H.grounded?1:1.25),t,0.12);
@@ -142,7 +142,7 @@ function engineSound(dt){
     let m=AUD.cpu.get(rd);
     if(!m){m=criarMotorCPU();AUD.cpu.set(rd,m);}
     const d=ouv?Math.hypot(rd.pos.x-ouv.x,rd.pos.y-ouv.y,rd.pos.z-ouv.z):0;
-    if(d>DIST_MAX){m.out.gain.setTargetAtTime(0,t,0.08);continue;}
+    if(d>DIST_MAX||rd.fora){m.out.gain.setTargetAtTime(0,t,0.08);continue;}
     posicionar(m.panner,rd.pos.x,rd.pos.y,rd.pos.z);
     const g=giroMoto(rd);
     ajustarMotor(m,g.f,volumeMotor(rd,g.rpm)*0.8);
