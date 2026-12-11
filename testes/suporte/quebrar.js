@@ -110,8 +110,7 @@ const QUEBRAS = [
     de: "if(r.remoto&&typeof d.m[r.idx]==='number')r.best=d.m[r.idx];", para: '' },
   { jornada: '14', o_que: 'resultado do convidado com o tempo dele, não o do anfitrião',
     de: "if(typeof tempoDoVencedor==='number')restam[0].raceT=tempoDoVencedor;", para: '' },
-  { jornada: '10', o_que: 'todos os níveis de qualidade usam o arquivo do nível 0',
-  { jornada: '14', o_que: 'todos os níveis de qualidade usam o arquivo do nível 0',
+  { jornada: '15', o_que: 'todos os níveis de qualidade usam o arquivo do nível 0',
     de: 'return def.arquivos[Math.min(n,def.arquivos.length-1)];', para: 'return def.arquivos[0];' },
 ];
 

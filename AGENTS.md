@@ -41,7 +41,7 @@ Regras:
 
 ## Como testar
 
-Os testes são 14 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM, fotos e a posição dos elementos do menu na janela. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável, e a jornada 14 (ativos), que chama `Ativos` direto.
+Os testes são 15 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM, fotos e a posição dos elementos do menu na janela. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, e a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável. A jornada 14 (eliminação) sabe onde a câmera está pelo ouvinte do áudio de mentira (`window.__somLer().ouvinte`), que o jogo põe na câmera. A jornada 15 (ativos) chama `Ativos` direto.
 
 - `npm ci` e `npx playwright install chromium` uma vez; depois `npm test` (perto de 1 minuto na máquina local, menos de 5 no CI).
 - Uma jornada só: `npx playwright test testes/03`.
