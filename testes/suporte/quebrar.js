@@ -63,6 +63,8 @@ const QUEBRAS = [
     de: 'raioBase:6.2,', para: 'raioBase:6,' },
   { jornada: 'banco', o_que: 'guidão chega a 90% em 0,3 s em vez de 0,12 s',
     de: 'tempoDoGuidao:0.12/Math.LN10', para: 'tempoDoGuidao:0.3/Math.LN10' },
+  { jornada: 'banco', o_que: 'atrito e arrasto voltam a empurrar para trás a moto parada ou de ré',
+    de: 'function resistir(v,dv){return v>0?Math.max(0,v-dv):Math.min(0,v+dv);}', para: 'function resistir(v,dv){return v-dv;}' },
   { jornada: '13', o_que: 'contra o relógio larga com 3 CPUs',
     de: 'pilotos(){return {humanos:1,cpus:0};}', para: 'pilotos(){return {humanos:1,cpus:3};}' },
   { jornada: '13', o_que: 'painel do modo deixa de trocar posição por fantasma e recorde',

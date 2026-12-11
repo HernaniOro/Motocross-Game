@@ -31,7 +31,7 @@ function fisicaNoChao(rd,dt,fwd,nrm,slope,slopeBack,onTrack,gH){
   rd.roll=lerp(rd.roll,rl+leanT,1-Math.exp(-dt/0.09));
   // solavancos: perde um pouco de velocidade em terreno irregular
   const rough=Math.abs(gH-rd.smoothG);
-  if(rough>0.16){rd.speed-=rough*2.6*dt;rd.shake=Math.max(rd.shake,clamp(rough*0.8,0,0.5));}
+  if(rough>0.16){rd.speed=resistir(rd.speed,rough*2.6*dt);rd.shake=Math.max(rd.shake,clamp(rough*0.8,0,0.5));}
   // poeira e terra jogada pela roda traseira
   const share=rd.human?1:0.35;
   if(rd.speed>5&&Math.random()<clamp(rd.speed/26,0,1)*share)

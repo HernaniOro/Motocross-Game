@@ -40,9 +40,9 @@ test('corrida completa: HUD, minimapa, tempo de voo e resultado', async ({ abrir
 
 // Defeito: cruzar a linha de ré e depois para a frente de novo contava como volta nova, com
 // o aviso MELHOR VOLTA e a coluna Melhor volta mostrando os segundos desde a passagem anterior.
-// De ré a moto só anda empurrada pelo atrito e pelo arrasto, que ignoram o sentido da velocidade
-// e devem mudar com a física nova; por isso o P1 dá meia-volta e passa pela linha na contramão,
-// que para o jogo é a mesma passagem de volta (a amostra mais próxima vai do começo ao fim da pista).
+// Nenhuma tecla leva a moto de ré (ela só anda para trás descendo uma ladeira); por isso o P1 dá
+// meia-volta e passa pela linha na contramão, que para o jogo é a mesma passagem de volta (a
+// amostra mais próxima vai do começo ao fim da pista).
 test('passar pela linha na contramão e cruzá-la de novo não vira volta', async ({ abrir }) => {
   const j = await abrir();
   const aviso = async () => (await j.visivel('#toast')) ? j.texto('#toast') : null;
