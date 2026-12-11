@@ -26,7 +26,7 @@ function makeRider(idx,human,skill){
     grounded:true,smoothG:0,prevSmoothG:0,rateMax:0,pitchVel:0,squash:0,
     throttle:0,brake:0,steer:0,steerIn:0,lean:0,perfil:PERFIS.mx,
     crashed:false,crashT:0,crashSpin:new THREE.Vector3(),semContato:0,toqueT:0,
-    airTime:0,airStart:new THREE.Vector3(),airDist:0,bestAir:0,
+    airTime:0,airStart:new THREE.Vector3(),airPeak:0,airDist:0,bestAir:0,
     progress:0,prevProgress:0,raceProgress:0,crossings:0,
     lapT:0,best:null,raceT:0,finished:false,finishT:0,place:0,
     camMode:0,shake:0,wheelSpin:0,lastIdx:0,aiLine:0,aiDesvio:0,aiTimer:0,

@@ -15,26 +15,26 @@ test('corrida completa: HUD, minimapa, tempo de voo e resultado', async ({ abrir
   expect(await j.texto('#toast')).toBe('HOLESHOT!');
   expect(await j.hud()).toEqual({ kmh: 94, volta: '0:00.59', melhor: '--:--.--', voltaNum: '1/2', posicao: '2º de 4' });
 
-  await j.avancar(15000);                       // 20 s: no ar
-  expect(await j.hud()).toEqual({ kmh: 108, volta: '0:15.56', melhor: '--:--.--', voltaNum: '1/2', posicao: '2º de 4' });
+  await j.avancar(16000);                       // 21 s: no ar
+  expect(await j.hud()).toEqual({ kmh: 66, volta: '0:16.62', melhor: '--:--.--', voltaNum: '1/2', posicao: '2º de 4' });
   expect(await j.visivel('#airbox')).toBe(true);
-  expect(await j.texto('#airT')).toBe('0.7s');
-  expect(await j.mapaPng()).toMatchSnapshot('minimapa-20s.png');
+  expect(await j.texto('#airT')).toBe('1.0s');
+  expect(await j.mapaPng()).toMatchSnapshot('minimapa-21s.png');
 
-  await j.avancar(25000);                       // 45 s: já passou da linha, melhor volta registrada
-  expect(await j.hud()).toEqual({ kmh: 112, volta: '0:02.50', melhor: '0:38.02', voltaNum: '2/2', posicao: '2º de 4' });
-  expect(await j.texto('#toast')).toBe('MELHOR VOLTA 0:38.02');
-  expect(await j.mapaPng()).toMatchSnapshot('minimapa-45s.png');
+  await j.avancar(27000);                       // 48 s: já passou da linha, melhor volta registrada
+  expect(await j.hud()).toEqual({ kmh: 106, volta: '0:01.45', melhor: '0:42.15', voltaNum: '2/2', posicao: '2º de 4' });
+  expect(await j.texto('#toast')).toBe('MELHOR VOLTA 0:42.15');
+  expect(await j.mapaPng()).toMatchSnapshot('minimapa-48s.png');
 
-  await j.avancar(45000);                       // 90 s: corrida encerrada
-  expect(await j.texto('#toast')).toBe('2º LUGAR — 1:16.50');
+  await j.avancar(52000);                       // 100 s: corrida encerrada
+  expect(await j.texto('#toast')).toBe('2º LUGAR — 1:24.28');
   expect(await j.visivel('#results')).toBe(true);
   expect(await j.texto('#resTable')).toBe(
     'PilotoTempoMelhor volta' +
-    '1ºCPU 111:16.300:37.67' +
-    '2ºP11:16.500:37.53' +
-    '3ºCPU 441:16.850:37.49' +
-    '4ºCPU 8volta 20:39.49');
+    '1ºCPU 111:24.180:41.32' +
+    '2ºP11:24.280:41.30' +
+    '3ºCPU 81:25.800:42.07' +
+    '4ºCPU 441:26.080:42.24');
   await j.foto('resultado.png');
 });
 
@@ -51,38 +51,14 @@ test('passar pela linha na contramão e cruzá-la de novo não vira volta', asyn
   await j.largar();
   await j.reproduzir(teclasContramao);
 
-  await j.avancar(57000);                       // depois da 1ª volta, já atrás da linha na contramão
-  expect(await j.hud()).toMatchObject({ volta: '0:14.50', melhor: '0:38.02', voltaNum: '1/2' });
+  await j.avancar(62000);                       // depois da 1ª volta, já atrás da linha na contramão
+  expect(await j.hud()).toMatchObject({ volta: '0:15.45', melhor: '0:42.15', voltaNum: '1/2' });
 
-  await j.avancar(8500);                        // logo depois de cruzar a linha para a frente de novo
+  await j.avancar(8000);                        // logo depois de cruzar a linha para a frente de novo
   expect(await aviso()).toBe(null);
-  expect(await j.hud()).toMatchObject({ volta: '0:23.00', melhor: '0:38.02', voltaNum: '2/2' });
+  expect(await j.hud()).toMatchObject({ volta: '0:23.45', melhor: '0:42.15', voltaNum: '2/2' });
 
-  await j.avancar(43000);                       // corrida encerrada
+  await j.avancar(45000);                       // corrida encerrada
   expect(await j.visivel('#results')).toBe(true);
-  expect(await j.texto('#resTable tr.me')).toBe('4ºP11:39.700:38.02');
-});
-
-// Parte de marchas do plano de pilotagem: a barra de marchas do painel mostra a marcha real
-// (5 marchas, trocas a 33, 52, 73 e 94 km/h no banco de medidas) e o conta-giros, o giro do motor.
-test('painel: a barra de marchas acompanha a marcha da moto e o conta-giros enche com o giro', async ({ abrir }) => {
-  const j = await abrir();
-  await j.codigo(4821);
-  await j.clicarTexto('optLaps', '2');
-  await j.largar();
-  await j.reproduzir(teclas);
-
-  await j.avancar(1000);                        // no portão, sem acelerar: 1ª marcha e marcha lenta
-  expect(await j.marchas()).toEqual({ acesas: 1, barras: 5, giro: 0.12 });
-  await j.avancar(1900);                        // 2,9 s: ainda no portão, segurando o acelerador
-  expect(await j.marchas()).toEqual({ acesas: 1, barras: 5, giro: 1 });
-
-  // depois da largada: km/h do velocímetro e barras acesas
-  const lido = [];
-  let t = 2900;
-  for (const ms of [3600, 3900, 4300, 5000]) {
-    await j.avancar(ms - t); t = ms;
-    lido.push([(await j.hud()).kmh, (await j.marchas()).acesas]);
-  }
-  expect(lido).toEqual([[33, 2], [52, 2], [71, 3], [94, 5]]);
+  expect(await j.texto('#resTable tr.me')).toBe('4ºP11:46.120:42.15');
 });

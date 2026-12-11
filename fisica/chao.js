@@ -1,6 +1,17 @@
 'use strict';
 
 /* --------------------------------------------------------------------- chão */
+// Subida com que a moto deixa a beirada: a velocidade vezes a inclinação da rampa
+// (rateMax). O corpo para trás (rd.lean negativo) é a pré-carga, que dá mais altura.
+// O teto só segura o que passa do maior salto da pista.
+function impulsoNaBeirada(rd){
+  const p=rd.perfil,v=Math.max(0,rd.rateMax)*LAUNCH;
+  if(assistencia&&rd.human)return softCap(v);
+  const comCorpo=v*Math.sqrt(1+p.preCarga*clamp(-rd.lean,0,1));
+  const j=p.impulsoJoelho,t=p.impulsoTeto;
+  return comCorpo<=j?comCorpo:t-(t-j)*Math.exp(-(comCorpo-j)/(t-j));
+}
+
 // moto com as rodas no chão: decide se decola na beirada; senão, assenta no terreno.
 function fisicaNoChao(rd,dt,fwd,nrm,slope,slopeBack,onTrack,gH){
   rd.pos.y=gH;
@@ -13,9 +24,9 @@ function fisicaNoChao(rd,dt,fwd,nrm,slope,slopeBack,onTrack,gH){
   const LOOK_M=1.5;
   const hAhead=terrainH(rd.pos.x+fwd.x*LOOK_M,rd.pos.z+fwd.z*LOOK_M);
   const slopeAheadM=(hAhead-gH)/LOOK_M;
-  const launchV=softCap(Math.max(0,rd.rateMax)*LAUNCH);
+  const launchV=impulsoNaBeirada(rd);
   if(launchV>3.0&&(slopeBack-slopeAheadM)>0.21&&rd.speed>4){
-    rd.vy=launchV;rd.grounded=false;rd.pos.y=gH+0.02;rd.rateMax=0;
+    rd.vy=launchV;rd.grounded=false;rd.pos.y=gH+0.02;rd.rateMax=0;rd.airPeak=rd.pos.y;
     rd.squash=-0.10;
     rd.airTime=0;rd.airStart.copy(rd.pos);
     emitDust(rd.pos.x,rd.pos.y,rd.pos.z,fwd.x*rd.speed,fwd.z*rd.speed,7);

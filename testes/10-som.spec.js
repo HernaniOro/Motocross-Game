@@ -117,7 +117,7 @@ test('som: nenhuma gravação embutida é silêncio', () => {
 
 test('som: pouso e torrões tocam do jogador, com volume pelo impacto, e M cala tudo', async ({ abrir }) => {
   const j = await largarComTeclas(abrir);
-  await j.avancar(20000);                      // voando em 20 s, igual à jornada 3
+  await j.avancar(21000);                      // voando em 21 s, igual à jornada 3
   expect(await j.visivel('#airbox')).toBe(true);
   let tiros = (await j.som()).tiros;
   expect(tiros.some(t => t.nome === 'torrao' && t.pos === null)).toBe(true);

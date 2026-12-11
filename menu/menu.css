@@ -27,6 +27,7 @@ h1 em{color:var(--hivis);-webkit-text-stroke:0}
 .grid b{font-family:var(--mono);font-weight:700}
 #recordeNota{margin-top:6px;font-size:11px;color:var(--hivis);font-family:var(--mono)}
 #recordeNota:empty{display:none}
+#assistNota{font-size:11px;color:rgba(244,240,230,.55);margin:-4px 0 10px}
 #seedNote{margin-top:16px;font-size:11px;color:rgba(244,240,230,.45);font-family:var(--mono)}
 
 @media (max-width:560px){ .grid{grid-template-columns:1fr} }

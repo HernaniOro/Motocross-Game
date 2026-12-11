@@ -11,7 +11,7 @@ async function correr(j) {
   await j.clicarTexto('optLaps', '2');
   await j.largar();
   await j.reproduzir(teclas);
-  await j.avancar(90000);
+  await j.avancar(100000);
   expect(await j.visivel('#results')).toBe(true);
 }
 const aviso = j => j.page.evaluate(() => {
@@ -33,19 +33,19 @@ test('recorde: NOVO RECORDE na 1ª corrida, sobrevive a recarregar e não repete
   await correr(j);
   expect(await aviso(j)).toBe(true);
   await voltarAoMenu(j);
-  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:37.53');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:41.30');
 
   await j.page.reload();
   await j.esperarCarga();
   await j.codigo(4821);
-  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:37.53');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:41.30');
   await j.codigo(1871);
   expect(await j.texto('#recordeNota')).toBe('');
 
   await correr(j);                              // mesma corrida, mesmo tempo: não bate o recorde
   expect(await aviso(j)).toBe(false);
   await voltarAoMenu(j);
-  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:37.53');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:41.30');
 });
 
 test('recorde: um tempo pior não substitui o guardado', async ({ abrir }) => {
