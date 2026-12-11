@@ -1,4 +1,4 @@
-// Jornada 14: modelos glTF e texturas KTX2 carregam por duplo clique (file://), com barra de progresso
+// Jornada 15: modelos glTF e texturas KTX2 carregam por duplo clique (file://), com barra de progresso
 // e um arquivo por nível de qualidade. Os arquivos de testes/dados/ativos são um quadrado glTF com
 // textura KTX2 (UASTC) embutida e a mesma textura em 64, 32 e 16 px.
 const fs = require('fs');
