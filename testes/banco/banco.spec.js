@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 const base = require('../dados/medidas-base.json');
 const { medir, tempoDoGuidao, semTeclas, giroNoAr, forcaDoMotor, PISTAS } = require('./medir');
 
-// medir leva perto de 30 s: uma medição serve a todos os testes do arquivo
+// medir leva perto de 15 s: uma medição serve a todos os testes do arquivo
 let medidas = null;
 const m = () => medidas || (medidas = Object.assign(medir(), { comAssistencia: medir(undefined, [PISTAS[0]], true) }));
 const salto = (saltos, tipo, ar, kmh) => saltos.find(r => r.tipo === tipo && r.ar === ar && r.kmh === kmh);
