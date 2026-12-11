@@ -11,9 +11,11 @@ const RAIZ_DO_JOGO = process.env.DIRT_LINE_HTML ? path.dirname(process.env.DIRT_
 const THREE = require(path.join(RAIZ, 'node_modules/three/build/three.min.js'));
 const ENTRAM = ['nucleo/mundo.js', 'pista/', 'terreno/altura.js', 'terreno/mapa-de-altura.js', 'fisica/'];
 
-// O que a física chama fora dessas pastas: efeitos, som, aviso na tela e volta contada.
+// O que a física chama fora dessas pastas: efeitos, som, aviso na tela, volta contada e o
+// tempo desde a largada (RACE.since, que o contato entre motos lê).
 const PRELUDIO = `
 const _fwd=new THREE.Vector3();
+const RACE={since:60};
 const emitDust=()=>{},emitRoost=()=>{},flash=()=>{},thud=()=>{},torroes=()=>{},onCrossLine=()=>{};
 `;
 
@@ -30,7 +32,7 @@ function carregar(raiz = RAIZ_DO_JOGO) {
   const ctx = vm.createContext({ THREE, Math: Mat, console, Float32Array, Uint8Array });
   const codigo = [PRELUDIO, ...arquivosDaFisica(raiz).map(f => fs.readFileSync(path.join(raiz, f), 'utf8'))].join('\n');
   vm.runInContext(codigo, ctx);
-  vm.runInContext(`this.api={physics,passoDeFisica,respawn,buildTrackData,buildBuckets,buildHeightmap,terrainH,nearestSample,
+  vm.runInContext(`this.api={RACE,physics,passoDeFisica,respawn,buildTrackData,buildBuckets,buildHeightmap,terrainH,nearestSample,
     get P(){return P},get T(){return T},get features(){return features},get dsm(){return dsm},get SAMP(){return SAMP},
     get H(){return H},get M(){return M},get GRID(){return GRID},
     setSeed(s){seed=s;rnd=mulberry32(s);},
@@ -45,7 +47,7 @@ function novoPiloto(A) {
     pos: new THREE.Vector3(), vy: 0, speed: 0, yaw: 0, pitch: 0, roll: 0, grounded: true,
     smoothG: 0, prevSmoothG: 0, rateMax: 0, pitchVel: 0, squash: 0,
     throttle: 0, brake: 0, steer: 0, steerIn: 0, lean: 0, perfil: A.PERFIL,
-    crashed: false, crashT: 0, crashSpin: new THREE.Vector3(), airTime: 0, airStart: new THREE.Vector3(),
+    crashed: false, crashT: 0, semContato: 0, toqueT: 0, crashSpin: new THREE.Vector3(), airTime: 0, airStart: new THREE.Vector3(),
     airDist: 0, bestAir: 0, progress: 0, prevProgress: 0, raceProgress: 0, crossings: 0,
     lapT: 0, raceT: 0, finished: false, shake: 0, wheelSpin: 0, lastIdx: 0, gated: false, revs: 0,
   };

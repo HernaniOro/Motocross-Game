@@ -95,8 +95,9 @@ test('convidado pilota a própria moto: o painel é dele, o anfitrião o vê and
   await relay.quieto();
 
   // só o anfitrião acelera: o convidado, sem acelerar, só desce a rampa da largada e todos passam por ele
+  // (a CPU que larga atrás dele não o atravessa: contorna, e termina de passar 6 s depois de entrar na sala)
   await host.baixar('KeyW');
-  await andar(relay, [host, conv], 7000);
+  await andar(relay, [host, conv], 9000);
   const doHost = (await host.hud()).kmh;
   expect(doHost).toBeGreaterThan(40);
   const doConvidado = await conv.hud();
@@ -150,4 +151,94 @@ test('online trava a tela dividida e "Sair" volta ao jogo local', async ({ abrir
   expect(await host.page.evaluate(() => [...document.querySelectorAll('#optPlayers .on')].map(b => b.textContent))).toEqual(['1 jogador']);
   await host.clicar('#btnSair');
   expect(await status(host)).toBe('Jogo local. Para correr com amigos pela internet, crie uma sala e passe o código.');
+});
+
+// Contato entre motos online (plano de pilotagem, parte D): cada página empurra só a moto que
+// ela simula, a partir da posição que recebeu da outra. Encostar as motos pelas teclas não é
+// repetível com a rede no meio; por isso estes dois testes põem a moto do convidado no lugar
+// (S, riders) e leem as posições, como as jornadas 10 e 11 fazem.
+const LARGURA = 0.8;   // m, a largura da cápsula de cada moto no plano
+// onde a moto i está em relação à moto do jogador desta página: m à frente e m para o lado dela
+const relativa = (j, i) => j.page.evaluate(i => {
+  const o = riders[i], fx = Math.sin(S.yaw), fz = Math.cos(S.yaw), ex = o.pos.x - S.pos.x, ez = o.pos.z - S.pos.z;
+  return { frente: ex * fx + ez * fz, lado: ex * fz - ez * fx, caida: S.crashed, x: S.pos.x, z: S.pos.z, yaw: S.yaw, v: S.speed, y: S.pos.y, pr: S.progress };
+}, i);
+
+test('convidado que encosta no anfitrião é afastado, e bater por trás derruba só quem bate', async ({ abrir }) => {
+  const relay = new Relay();
+  const host = await abrir({ semente: 11, peer: 'falso', relay });
+  const conv = await abrir({ semente: 222, peer: 'falso', relay });
+  await host.clicar('#btnCriar');
+  await relay.quieto();
+  const sala = (await status(host)).match(/^Sala (\w{5}) /)[1];
+  await conv.page.fill('#salaInput', sala);
+  await conv.clicar('#btnEntrar');
+  await relay.quieto();
+  await host.semear(7777);
+  await host.clicar('#go');
+  await relay.quieto();
+  // largada e mais 4 s: as CPUs vão embora e passam os 3 s sem queda por contato. Ninguém acelera:
+  // as duas motos descem a rampa da largada lado a lado, a uns 25 km/h. O último meio segundo vai
+  // em passos de 100 ms para o convidado ver o anfitrião com pouco atraso.
+  await andar(relay, [host, conv], 7500);
+  await andar(relay, [host, conv], 500, 100);
+
+  // põe a moto do convidado a `lado` m para a direita e `atras` m para trás de onde ele vê a do anfitrião, na velocidade dela
+  const por = (lado, atras) => conv.page.evaluate(([lado, atras]) => {
+    const h = riders[0], fx = Math.sin(h.yaw), fz = Math.cos(h.yaw);
+    const x = h.pos.x + fz * lado - fx * atras, z = h.pos.z - fx * lado - fz * atras;
+    S.pos.set(x, terrainH(x, z), z); S.yaw = h.yaw; S.speed = h.speed;
+    S.smoothG = S.prevSmoothG = S.pos.y;
+  }, [lado, atras]);
+
+  // de lado: a 0,5 m do anfitrião as cápsulas se sobrepõem 0,3 m; o convidado sai para o lado dele
+  await por(0.5, 0);
+  expect(Math.abs((await relativa(conv, 0)).lado)).toBeCloseTo(0.5, 2);
+  await andar(relay, [host, conv], 1000, 100);
+  const junto = await relativa(conv, 0);
+  expect(Math.abs(junto.lado)).toBeGreaterThan(LARGURA - 0.01);   // 1 cm de folga para a interpolação da moto remota
+  expect(Math.abs(junto.lado)).toBeLessThan(LARGURA + 0.1);       // afastado só o que sobrepunha
+  expect(junto.caida).toBe(false);
+
+  // por trás: o convidado sai 14 m atrás e acelera; chega com mais de 25 km/h de diferença
+  await por(0, 14);
+  await conv.baixar('KeyW');
+  const avisos = { conv: new Set(), host: new Set() };
+  for (let t = 0; t < 2500; t += 100) {
+    await andar(relay, [host, conv], 100, 100);
+    avisos.conv.add(await conv.texto('#toast'));
+    avisos.host.add(await host.texto('#toast'));
+  }
+  expect([...avisos.conv]).toContain('BATEU!');
+  expect([...avisos.host]).not.toContain('BATEU!');
+});
+
+test('anfitrião é empurrado de lado pela posição que recebe do convidado', async ({ abrir }) => {
+  const relay = new Relay();
+  const host = await abrir({ semente: 11, peer: 'falso', relay });
+  await host.clicar('#btnCriar');
+  await relay.quieto();
+  const sala = (await status(host)).match(/^Sala (\w{5}) /)[1];
+  const amigo = relay.fantasma('amigo');                 // o convidado só existe na rede de teste
+  const conn = await amigo.conectar('dirtline-' + sala);
+  await relay.quieto();
+  await host.semear(7777);
+  await host.clicar('#go');
+  await relay.quieto();
+  await host.avancar(8000);                              // largada e mais 4 s; o anfitrião só desce a rampa
+
+  // o convidado diz, a cada 100 ms, que está 0,5 m à direita de onde o anfitrião estava: 0,3 m de sobreposição
+  const antes = await relativa(host, 1);
+  for (let t = 0; t < 1500; t += 100) {
+    const h = await relativa(host, 1);
+    const dito = { x: h.x + Math.cos(h.yaw) * 0.5, z: h.z - Math.sin(h.yaw) * 0.5 };
+    await amigo.enviar(conn, { t: 's', i: 1, p: [dito.x, h.y, dito.z], y: h.yaw, pi: 0, ro: 0, v: h.v, c: 0, pr: h.pr, g: 1 });
+    await relay.quieto();
+    await host.avancar(100);
+  }
+  const depois = await relativa(host, 1);
+  // sem contato a moto desce a rampa em linha reta; com ele, saiu para a esquerda da reta em que vinha
+  const desvio = (depois.x - antes.x) * Math.cos(antes.yaw) - (depois.z - antes.z) * Math.sin(antes.yaw);
+  expect(desvio).toBeLessThan(-0.25);
+  expect(depois.caida).toBe(false);
 });

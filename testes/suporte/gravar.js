@@ -37,6 +37,9 @@ async function gravar(browser, arquivo, meiaVolta) {
     // a CPU decide; a direção dela vira a tecla que mais se aproxima do mesmo volante
     const cpu = S => {
       const antes = S.steer;
+      // sem sorteio de traçado para o P1: o sorteio gastaria Math.random e as CPUs da gravação
+      // andariam diferente das da reprodução, onde as motos agora se encostam
+      S.aiTimer = 1e9;
       J.aiControl(S, 1 / 60);
       const quer = S.steerIn;
       const passo = 1 - Math.exp(-(1 / 60) / S.perfil.tempoDoGuidao);   // quanto o guidão anda num quadro

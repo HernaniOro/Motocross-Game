@@ -8,6 +8,7 @@ function respawn(rd){
   rd.speed=6;rd.vy=0;rd.pitch=0;rd.roll=0;rd.grounded=true;
   rd.smoothG=rd.prevSmoothG=rd.pos.y;rd.rateMax=0;rd.pitchVel=0;rd.squash=0;
   rd.crashed=false;rd.crashT=0;rd.airTime=0;
+  rd.semContato=CONTATO.foraDoContato;
   rd.mesh.root.rotation.set(0,rd.yaw,0);
 }
 function crash(rd,msg){

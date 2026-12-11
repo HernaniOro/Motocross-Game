@@ -10,6 +10,7 @@ function passoDeFisica(dt,pilotos){
   let guard=0;
   while(acc>PASSO&&guard<8){
     for(let i=0;i<pilotos.length;i++)if(!pilotos[i].remoto)physics(pilotos[i],PASSO);
+    contatoEntreMotos(pilotos,PASSO);
     acc-=PASSO;guard++;
   }
   if(guard>=8)acc=0;

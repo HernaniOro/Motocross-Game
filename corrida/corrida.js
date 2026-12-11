@@ -25,11 +25,11 @@ function makeRider(idx,human,skill){
     pos:new THREE.Vector3(),vy:0,speed:0,yaw:0,pitch:0,roll:0,
     grounded:true,smoothG:0,prevSmoothG:0,rateMax:0,pitchVel:0,squash:0,
     throttle:0,brake:0,steer:0,steerIn:0,lean:0,perfil:PERFIS.mx,
-    crashed:false,crashT:0,crashSpin:new THREE.Vector3(),
+    crashed:false,crashT:0,crashSpin:new THREE.Vector3(),semContato:0,toqueT:0,
     airTime:0,airStart:new THREE.Vector3(),airDist:0,bestAir:0,
     progress:0,prevProgress:0,raceProgress:0,crossings:0,
     lapT:0,best:null,raceT:0,finished:false,finishT:0,place:0,
-    camMode:0,shake:0,wheelSpin:0,lastIdx:0,aiLine:0,aiTimer:0,
+    camMode:0,shake:0,wheelSpin:0,lastIdx:0,aiLine:0,aiDesvio:0,aiTimer:0,
     gated:true,reaction:0,revs:0,
     cam:{pos:new THREE.Vector3(),y:0,lift:0,ready:false,fpY:0,fpP:0,fpR:0,fpOn:false}
   };
@@ -78,11 +78,11 @@ function gridPlace(){
     r.yaw=Math.atan2(T[idx].x,T[idx].z);
     r.speed=0;r.vy=0;r.pitch=0;r.roll=0;r.steer=0;r.steerIn=0;r.lean=0;r.grounded=true;
     r.smoothG=r.prevSmoothG=r.pos.y;r.rateMax=0;r.squash=0;
-    r.crashed=false;r.crashT=0;r.airTime=0;r.shake=0;
+    r.crashed=false;r.crashT=0;r.airTime=0;r.shake=0;r.semContato=0;r.toqueT=0;
     r.progress=idx/SAMP;r.prevProgress=r.progress;r.crossings=0;
     r.raceProgress=r.progress;r.lapT=0;r.best=null;r.raceT=0;
     r.finished=false;r.finishT=0;r.place=0;r.lastIdx=idx;r.lapNula=false;
-    r.aiLine=(Math.random()*2-1)*0.5;r.aiTimer=Math.random()*2;
+    r.aiLine=(Math.random()*2-1)*0.5;r.aiDesvio=0;r.aiTimer=Math.random()*2;
     r.gated=true;r.revs=0;r.throttle=0;r.brake=0;
     r.reaction=r.human?0:(0.10+Math.random()*0.45);   // reação humana das CPUs
     r.mesh.root.position.copy(r.pos);

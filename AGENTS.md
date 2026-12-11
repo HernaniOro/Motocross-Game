@@ -20,9 +20,9 @@ Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre 
 | `modos/` | modos de jogo (interface do modo, uma subpasta por modo; hoje `corrida/` e `relogio/`, o contra o relógio com fantasma e Pista do dia) e o salvo no navegador (recorde de volta e fantasma por código de pista, chave `dirtline` com versão) | `registrarModo`, `escolherModo`, `lerSalvo`, `registrarVolta`, `recordeDaPista`, `fantasmaDaPista`, `guardarFantasma`, `codigoDoDia` |
 | `corrida/` | pilotos, largada, voltas, posições, resultado | `makeRider`, `setupRace`, `updateRace` |
 | `online/` | multiplayer ponto a ponto (PeerJS) | `criarSala`, `entrarSala`, `netTick` |
-| `ia/` | piloto automático das CPUs | `aiControl` |
+| `ia/` | piloto automático das CPUs, que desvia e alivia para não bater na traseira de quem vai mais devagar | `aiControl`, `evitarTraseira` |
 | `controles/` | teclado (incluindo os atalhos C, M, Esc e F3), toque e controle (Gamepad API) | `readInput`, `lerControles` |
-| `fisica/` | física da moto, um módulo por assunto: `perfis` (números da moto mx e trail), `direcao` (guidão), `motor`, `chao`, `ar`, `contato`, `queda`, `passo` (passo fixo de 1/120 s) e `fisica` (ordena os módulos e guarda portão, deslocamento e voltas) | `physics`, `passoDeFisica` |
+| `fisica/` | física da moto, um módulo por assunto: `perfis` (números da moto mx e trail), `direcao` (guidão), `motor`, `chao`, `ar`, `contato` (borda do mundo, ladeira e as outras motos), `queda`, `passo` (passo fixo de 1/120 s) e `fisica` (ordena os módulos e guarda portão, deslocamento e voltas) | `physics`, `passoDeFisica`, `contatoEntreMotos` |
 | `camera/` | câmeras dos jogadores e seguimento | `buildCameras`, `updateCamera` |
 | `hud/` | tempos, velocímetro, minimapa, painéis da tela dividida, resultado | `el`, `flash`, `layoutHUD`, `updateHUD`, `showResults`, `drawMap` |
 | `menu/` | opções e botões do menu | `optGroup`, `refreshMenu` |
@@ -37,13 +37,15 @@ Regras:
 
 ## Como testar
 
-Os testes são 13 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, e a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável.
+Os testes são 13 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, os dois testes de contato da jornada 6 (online), que põem a moto do convidado ao lado e atrás da do anfitrião e leem as posições (`S`, `riders`), porque encostar as motos pelas teclas com a rede no meio não é repetível, e a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável.
 
 - `npm ci` e `npx playwright install chromium` uma vez; depois `npm test` (perto de 1 minuto na máquina local, menos de 5 no CI).
 - Uma jornada só: `npx playwright test testes/03`.
 - `npm run quebrar` aplica as quebras deliberadas de cada jornada (e do banco de medidas), uma por vez, numa cópia do jogo e exige que a jornada falhe. Rode depois de mexer nos testes.
 
-Banco de medidas (`testes/banco/`): roda a física do jogo no Node, sem navegador, carregando os mesmos arquivos do `index.html` (`carregar.js`). `medir.js` mede 0 a 100, velocidade máxima, frenagem, raio e força de curva, saltos por velocidade e pousos nas pistas 4321, 1234, 5678 e 8888 (`node testes/banco/medir.js`); `banco.spec.js` compara com `testes/dados/medidas-base.json` (1% de tolerância) e confere o tempo do guidão a 30, 60 e 144 fps. Mudou a física de propósito: confirme a causa e regere o arquivo com `node testes/banco/medir.js > testes/dados/medidas-base.json`.
+Banco de medidas (`testes/banco/`): roda a física do jogo no Node, sem navegador, carregando os mesmos arquivos do `index.html` (`carregar.js`). `medir.js` mede 0 a 100, velocidade máxima, frenagem, raio e força de curva, saltos por velocidade e pousos nas pistas 4321, 1234, 5678 e 8888 (`node testes/banco/medir.js`); `banco.spec.js` compara com `testes/dados/medidas-base.json` (1% de tolerância) e confere o tempo do guidão a 30, 60 e 144 fps. `contato.spec.js` põe duas motos num chão plano e confere o contato entre elas. Mudou a física de propósito: confirme a causa e regere o arquivo com `node testes/banco/medir.js > testes/dados/medidas-base.json`.
+
+Contato entre motos (`fisica/contato.js`): cada moto é uma cápsula de 2,1 m por 0,8 m. Depois do passo de todas as motos, `contatoEntreMotos` afasta os pares que se sobrepõem; encostar tira 5% da velocidade, bater por trás com mais de 25 km/h de diferença derruba quem bate (menos nos 3 s depois da largada), e a moto que volta à pista fica 1,5 s sem contato. Online, só se mexem as motos que este computador simula; as remotas ficam onde a rede disse, e o formato das mensagens não muda.
 
 O guidão (`rd.steerIn` é o que o jogador quer; `rd.steer` é onde o guidão está) anda no passo da física: chega a 90% em 0,12 s em qualquer fps. A CPU escreve `steerIn` e o guidão dela vai direto.
 
@@ -51,9 +53,9 @@ Como o resultado fica repetível, em `testes/suporte/`:
 
 - `pagina.js`: relógio virtual (`performance.now` e `requestAnimationFrame` só andam quando o teste manda), `Math.random` com semente e áudio de mentira: guarda o grafo que o jogo monta e, por fonte, diz a amostra, a velocidade, o volume até a saída e a posição (`window.__somLer()`, lido pela jornada 10).
 - `jogo.js`: abre a página, serve o three.js e o PeerJS de `node_modules` nos endereços do CDN, desliga o desenho 3D enquanto avança quadros e liga só para a foto. Qualquer erro no console reprova o teste, salvo os que a jornada declara com `tirarErros()`.
-- `peer-falso.js` e `relay.js`: PeerJS de mentira; o Playwright encaminha as mensagens entre páginas.
+- `peer-falso.js` e `relay.js`: PeerJS de mentira; o Playwright encaminha as mensagens entre páginas. Um `relay.fantasma()` é um convidado que só existe na rede de teste e manda o estado que o teste quiser (`enviar`).
 - `pagina.js` também finge os controles: `j.controle(i, {eixos, botoes})` muda o estado do controle `i` (jornada 12).
-- `gravar.js`: grava as teclas do P1 em `testes/dados/`: `p1-teclas.json`, a corrida inteira (jornadas 3 e 10), e `p1-teclas-contramao.json`, a mesma corrida com uma meia-volta depois da 1ª volta que passa pela linha na contramão e volta a cruzá-la (jornada 3). Regrave (`npm run gravar`) se a física ou a largada mudarem.
+- `gravar.js`: grava as teclas do P1 em `testes/dados/`: `p1-teclas.json`, a corrida inteira (jornadas 3 e 10), e `p1-teclas-contramao.json`, a mesma corrida com uma meia-volta depois da 1ª volta que passa pela linha na contramão e volta a cruzá-la (jornada 3). Regrave (`npm run gravar`) se a física, a largada ou a pilotagem das CPUs mudarem; as jornadas 3, 11 e 13 têm tempos escritos que saem dessas teclas.
 - A semente do `Math.random` é refeita antes de cada ação que importa (código da pista, clima, largada); o passo é de 1/60 s.
 
 Fotos de referência ficam em `testes/fotos/` e vêm do Ubuntu do CI, porque fontes e rasterização mudam de sistema para sistema. Em outra máquina as fotos podem divergir por fonte; não as commite. Para atualizá-las de propósito (visual mudou de propósito): Actions > testes > Run workflow com "atualizar_fotos", baixe o artefato `fotos-de-referencia` para `testes/fotos/` e commite. Valores de HUD, tempos e tabelas escritos nos testes saem de uma corrida determinística; se a mudança de jogo for intencional, confirme a causa antes de retipá-los.
