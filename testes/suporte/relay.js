@@ -26,6 +26,7 @@ class Relay {
       const conn = nome + '>' + destino + '#1';
       return this._tratar(f, { k: 'conectar', conn, de: nome, para: destino }).then(() => conn);
     };
+    f.enviar = (conn, d) => this._tratar(f, { k: 'dados', conn, d });
     return f;
   }
 
