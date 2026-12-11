@@ -50,11 +50,13 @@
     const peer = window.__peer;
     if (m.k === 'aberto') { peer.id = m.id; peer.emit('open', m.id); }
     else if (m.k === 'erro') peer.emit('error', { type: m.tipo });
-    else if (m.k === 'aberta') { const c = conexoes[m.conn]; c.open = true; c.emit('open'); }
+    else if (m.k === 'aberta') { const c = conexoes[m.conn]; if (!c._fechada) { c.open = true; c.emit('open'); } }
     else if (m.k === 'entrada') {
       const c = new Conn(m.conn, peer, m.de);
       peer.emit('connection', c);
-      setTimeout(() => { if (!c._fechada) { c.open = true; c.emit('open'); } }, 0);
+      // a conexão abre depois deste retorno, como no PeerJS, mas numa ida e volta pelo relay:
+      // assim relay.quieto() espera por ela (um setTimeout aqui ele não enxergaria)
+      window.__relEnviar({ k: 'abrir', conn: c.id });
     }
     else if (m.k === 'dados') { const c = conexoes[m.conn]; if (c && c.open) c.emit('data', m.d); }
     else if (m.k === 'fechar') {
