@@ -55,17 +55,17 @@ function frame(now){
       readInput();
       for(let i=0;i<riders.length;i++){
         const r=riders[i];
-        if(r.human||r.remoto||RACE.state==='countdown')continue;
+        if(r.human||r.remoto||r.fora||RACE.state==='countdown')continue;
         if(RACE.since<r.reaction)continue;      // tempo de reação da CPU
         aiControl(r,dt);
       }
       passoDeFisica(dt,riders);
-      for(let i=0;i<riders.length;i++)if(riders[i].remoto)interpolaRemoto(riders[i],dt);
+      for(let i=0;i<riders.length;i++)if(riders[i].remoto&&!riders[i].fora)interpolaRemoto(riders[i],dt);
       netTick(dt);
       for(let i=0;i<riders.length;i++)updateVisual(riders[i],dt);
       updateDust(dt);updateRoost(dt);
       sunTrack();
-      for(let i=0;i<humans.length;i++)updateCamera(humans[i],cams[i],dt);
+      for(let i=0;i<humans.length;i++)updateCamera(alvoDaCamera(humans[i]),cams[i],dt,humans[i]);
       updateHUD(dt);
       drawMap();
       engineSound(dt);

@@ -40,10 +40,11 @@ function criarSala(){
       netLog('Sala '+NET.sala+' — '+(NET.conns.length+1)+' pilotos conectados','#7DD37B');
       // reavisa todos do total de humanos
       NET.conns.forEach((o,i)=>{if(o.open)o.send({t:'lobby',nHum:NET.conns.length+1,idx:i+1});});
+      netModo();refreshMenu();
     });
     c.on('data',d=>netRecebe(d,c));
     c.on('close',()=>{NET.conns=NET.conns.filter(x=>x!==c);
-      netLog('Um piloto saiu ('+(NET.conns.length+1)+' na sala)','#F2D024');});
+      netLog('Um piloto saiu ('+(NET.conns.length+1)+' na sala)','#F2D024');refreshMenu();});
   });
 }
 
@@ -74,6 +75,12 @@ function netEnviar(msg){
   NET.conns.forEach(c=>{try{if(c.open)c.send(msg);}catch(e){}});
 }
 
+// O modo de jogo vai numa mensagem própria, fora de 'ini' e 'go': uma versão do jogo que
+// não a conhece ignora e corre a corrida comum.
+function netModo(){
+  if(NET.ligado&&NET.host)netEnviar({t:'modo',id:modo.id});
+}
+
 function netRecebe(d,c){
   if(!d||!d.t)return;
   if(d.t==='ini'){                                  // convidado recebe a configuração
@@ -89,6 +96,15 @@ function netRecebe(d,c){
     iniciarCorrida(true);
     return;
   }
+  if(d.t==='modo'){                                 // convidado segue o modo do anfitrião
+    if(NET.host||d.id===modo.id)return;
+    const m=MODOS.find(x=>x.id===d.id);
+    if(!m||m.soLocal)return;
+    escolherModo(d.id);refreshMenu();
+    // a rede não garante a ordem: se o 'go' chegou antes, a largada recomeça no modo certo
+    if(running&&RACE.state==='countdown')iniciarCorrida(true);
+    return;
+  }
   if(d.t==='s'){                                    // estado de um piloto
     aplicaEstado(d.i,d);
     if(d.ai)d.ai.forEach(a=>aplicaEstado(a[0],{p:[a[1],a[2],a[3]],y:a[4],pi:a[5],ro:a[6],
@@ -96,7 +112,9 @@ function netRecebe(d,c){
     if(NET.host){                                   // anfitrião repassa aos demais
       NET.conns.forEach(o=>{try{if(o!==c&&o.open)o.send(d);}catch(e){}});
     }
+    return;
   }
+  if(modo.rede)modo.rede(d,c);
 }
 
 function aplicaEstado(i,d){

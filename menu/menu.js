@@ -20,7 +20,7 @@ function refreshMenu(){
   optGroup('optModo',MODOS.map(m=>({val:m.id,label:m.nome})),modo.id,v=>{
     const m=MODOS.find(x=>x.id===v);
     if(NET.ligado&&m.soLocal){netLog(m.nome+' é só no jogo local: saia da sala para escolher','#F2D024');return;}
-    escolherModo(v);refreshMenu();});
+    escolherModo(v);netModo();refreshMenu();});
   optGroup('optPlayers',[{val:1,label:'1 jogador'},{val:2,label:'2 jogadores'}],
     NET.ligado?1:RACE.nHuman,
     v=>{if(NET.ligado){netLog('Online já é multiplayer: a tela dividida fica para jogo local','#F2D024');return;}
@@ -31,6 +31,7 @@ function refreshMenu(){
     v=>{RACE.laps=v;refreshMenu();});
   optGroup('optClima',CLIMAS.map((c,i)=>({val:i,label:c.nome})),climaAtual,
     v=>{applyClima(v);});
+  elimNota();
   el('diaNota').textContent='A pista de hoje é a #'+codigoDoDia()+', a mesma para todos.';
   el('ctrlHint').textContent=(pilotosDoModo().humanos>1)
     ? 'P1: W A S D · P2: setas · C e V trocam a câmera'

@@ -17,7 +17,7 @@ Corrida de motocross em 3D (three.js r128 e PeerJS 1.5.5 pelo CDN). O jogo abre 
 | `moto/` | construção da moto e do piloto, atualização visual | `buildBike`, `mergeGeos`, `updateVisual` |
 | `efeitos/` | poeira e torrões de terra | `emitDust`, `emitRoost` |
 | `audio/` | motor por amostras gravadas CC0 (loops trocados pelo giro, som posicional das outras motos), pouso, torrões, vento e público | `initAudio`, `engineSound`, `thud`, `torroes` |
-| `modos/` | modos de jogo (interface do modo, uma subpasta por modo; hoje `corrida/` e `relogio/`, o contra o relógio com fantasma e Pista do dia) e o salvo no navegador (recorde de volta e fantasma por código de pista, chave `dirtline` com versão) | `registrarModo`, `escolherModo`, `lerSalvo`, `registrarVolta`, `recordeDaPista`, `fantasmaDaPista`, `guardarFantasma`, `codigoDoDia` |
+| `modos/` | modos de jogo (interface do modo, uma subpasta por modo; hoje `corrida/`, `relogio/`, o contra o relógio com fantasma e Pista do dia, e `eliminacao/`, em que o último colocado sai a cada volta do líder) e o salvo no navegador (recorde de volta e fantasma por código de pista, chave `dirtline` com versão) | `registrarModo`, `escolherModo`, `lerSalvo`, `registrarVolta`, `recordeDaPista`, `fantasmaDaPista`, `guardarFantasma`, `codigoDoDia` |
 | `corrida/` | pilotos, largada, voltas, posições, resultado | `makeRider`, `setupRace`, `updateRace` |
 | `online/` | multiplayer ponto a ponto (PeerJS) | `criarSala`, `entrarSala`, `netTick` |
 | `ia/` | piloto automático das CPUs | `aiControl` |
@@ -37,7 +37,7 @@ Regras:
 
 ## Como testar
 
-Os testes são 13 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, e a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável.
+Os testes são 14 jornadas Playwright que abrem o `index.html` por `file://` num Chromium sem tela (SwiftShader) e só enxergam o que o jogador enxerga: texto, minimapa, classes do DOM e fotos. As exceções são a jornada 10 (som), que lê `riders`, `cams` e `AUD`, tira as motos da CPU do lugar e chama `engineSound` direto, porque o som só existe no grafo de áudio de mentira, e a jornada 11 (modos e recordes), que no teste da passagem de ré põe a moto do P1 antes e depois da linha (`S`, `P`, `SAMP`, `terrainH`), porque as teclas não fazem a moto andar de ré de forma estável. A jornada 14 (eliminação) sabe onde a câmera está pelo ouvinte do áudio de mentira (`window.__somLer().ouvinte`), que o jogo põe na câmera.
 
 - `npm ci` e `npx playwright install chromium` uma vez; depois `npm test` (perto de 1 minuto na máquina local, menos de 5 no CI).
 - Uma jornada só: `npx playwright test testes/03`.

@@ -31,7 +31,7 @@ function layoutHUD(){
     d.style.top=(i===0)?'12px':'calc(50% + 12px)';
     d.innerHTML='<span class="tag" style="background:#'+r.color.toString(16).padStart(6,'0')+
       '">'+r.name+'</span><span class="big" data-k="pos">1º</span>'+
-      '<span data-k="lap">V1/'+RACE.laps+'</span>'+
+      '<span data-k="lap">V1/'+voltasDoModo()+'</span>'+
       '<span data-k="time">0:00.00</span>'+
       '<span class="big" data-k="spd">0</span><span style="opacity:.5">km/h</span>';
     box.appendChild(d);
@@ -41,11 +41,11 @@ function layoutHUD(){
 }
 
 function updateHUD(dt){
-  const split=humans.length>1;
+  const split=humans.length>1,voltas=voltasDoModo();
   humans.forEach(r=>{
     if(!r.hud)return;
     r.hud.pos.textContent=r.finished?(ORD[r.place]||r.place+'º'):(ORD[r.place]||'-');
-    r.hud.lap.textContent='V'+clamp(Math.max(1,r.crossings),1,RACE.laps)+'/'+RACE.laps;
+    r.hud.lap.textContent='V'+clamp(Math.max(1,r.crossings),1,voltas)+'/'+voltas;
     r.hud.time.textContent=fmt(r.raceT);
     r.hud.spd.textContent=Math.round(Math.abs(r.speed)*3.6);
   });
@@ -53,7 +53,7 @@ function updateHUD(dt){
     $kmh.textContent=Math.round(Math.abs(S.speed)*3.6);
     $cur.textContent=fmt(S.lapT);
     $best.textContent=fmt(S.best);
-    $lap.textContent=Math.max(1,S.crossings)+'/'+RACE.laps;
+    $lap.textContent=Math.max(1,S.crossings)+'/'+voltas;
     $pos.textContent=(ORD[S.place]||'-')+' de '+riders.length;
     const g=clamp(Math.floor(Math.abs(S.speed)/GEARSPD),0,5);
     $plate.style.setProperty('--v',clamp(Math.abs(S.speed)/MAXSPD,0,1).toFixed(3));
@@ -109,6 +109,7 @@ function drawMap(){
   if(mapBg)mx.drawImage(mapBg,0,0);
   if(modo.mapa)modo.mapa(mx,s);
   riders.forEach(r=>{
+    if(r.fora)return;
     const bx=132+r.pos.x*s,by=132+r.pos.z*s;
     if(r.human){
       mx.save();mx.translate(bx,by);mx.rotate(-r.yaw+Math.PI);
