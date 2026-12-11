@@ -161,7 +161,8 @@ function campLinhasDaClassificacao(){
 }
 function campTela(){
   const e=CAMP.lista[CAMP.etapa],ch=CAMP.chegada,conv=campConvidado();
-  // O convidado não sabe quem chegou na frente dele: sem a ordem oficial, só a classificação de antes.
+  // Só a ordem do anfitrião vale: a espera e a ordem de quem não chegou são dele.
+  // Sem ela o convidado mostra só a classificação de antes.
   let tabela='';
   if(ch){
     tabela='<tr><th></th><th>Piloto</th><th>Tempo</th><th>Pontos</th></tr>';
@@ -237,9 +238,13 @@ registrarModo({
   voltaCompleta(rd){return rd.crossings-1>=RACE.laps;},
   // As motos de outro computador só têm as voltas pela rede: é aqui que elas "cruzam a linha",
   // para a ordem oficial do anfitrião e para a posição que cada tela anuncia na chegada.
-  // Vale também nos segundos de espera depois do último jogador daqui, enquanto a corrida não fechou.
+  // Vale com a corrida andando e nos segundos finais dela. Um estado da corrida anterior pode
+  // chegar depois da largada da seguinte, já com todas as voltas: a chegada só conta como o passo
+  // seguinte à última volta vista nesta corrida.
   remoto(rd){
-    if(!rd.finished&&RACE.state!=='done'&&this.voltaCompleta(rd))finishRider(rd);
+    if(rd.finished||!rd.net||(RACE.state!=='running'&&RACE.state!=='ending'))return;
+    if(rd.net.crossings===RACE.laps)rd.net.naUltima=true;
+    else if(rd.net.naUltima&&this.voltaCompleta(rd))finishRider(rd);
   },
   // Na sala, a corrida do anfitrião espera todos os jogadores, mas não para sempre:
   // quem não chega em CAMP_ESPERA segundos entra na ordem pela distância percorrida.

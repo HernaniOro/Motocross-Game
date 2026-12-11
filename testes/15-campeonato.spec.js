@@ -148,7 +148,9 @@ test('menu: o campeonato mostra etapas, baterias e código, e o código sorteia 
   expect(await j.texto('#campNota')).toBe('código inválido: use um número de 1 a 99999999');
   await j.clicar('#go');
   await j.avancar(500);
-  expect(await j.visivel('#menu')).toBe(true);                  // código inválido não larga
+  // código inválido não larga nem começa a montar a pista da 1ª etapa
+  expect(await j.page.evaluate(() => document.getElementById('loading').classList.contains('hide'))).toBe(true);
+  expect(await j.visivel('#menu')).toBe(true);
   await j.page.fill('#campCod', '0');                            // 0 não é código nem pedido de sorteio
   expect(await j.page.inputValue('#campCod')).toBe('0');
   expect(await j.texto('#campNota')).toBe('código inválido: use um número de 1 a 99999999');
@@ -474,11 +476,41 @@ test('online: quem cruza a linha nos segundos finais, depois da espera, ainda en
   // passados os 20 s de espera a corrida entra nos 3,5 s finais; o outro piloto fecha a 2ª volta dentro deles
   await andar(relay, [host], 21000);
   expect(await host.visivel('#results')).toBe(false);
-  await tardio.enviar(conn, { t: 's', i: 1, p: [0, 0, 0], y: 0, pi: 0, ro: 0, v: 0, c: 3, pr: 0.01, g: 1 });
+  const estado = (c, pr) => ({ t: 's', i: 1, p: [0, 0, 0], y: 0, pi: 0, ro: 0, v: 0, c, pr, g: 1 });
+  await tardio.enviar(conn, estado(2, 0.99));
   await relay.quieto();
-  await andar(relay, [host], 4000);
+  await andar(relay, [host], 500);
+  await tardio.enviar(conn, estado(3, 0.01));
+  await relay.quieto();
+  await andar(relay, [host], 3500);
   expect(await host.visivel('#results')).toBe(true);
   expect((await tela(host)).corrida).toMatch(/^PilotoTempoPontos1ºP1\d:\d\d\.\d\d\+252ºP2\d:\d\d\.\d\d\+22$/);
+});
+
+test('online: um estado que sobrou da corrida anterior, com todas as voltas, não vale como chegada na seguinte', async ({ abrir }) => {
+  const relay = new Relay();
+  const host = await abrir({ semente: 11, peer: 'falso', relay });
+  await host.clicar('#btnCriar');
+  await relay.quieto();
+  const sala = (await status(host)).match(/^Sala (\w{5}) /)[1];
+  const outro = relay.fantasma('outro');
+  const conn = await outro.conectar('dirtline-' + sala);
+  await relay.quieto();
+  await host.clicarTexto('optAI', '0');
+  await escolherCampeonato(host, 4821);
+  await host.semear(7777);
+  await host.clicar('#go');
+  await host.esperarLargada();
+  // ainda na contagem chega um estado de quem acabou de fechar as 2 voltas de outra corrida
+  await outro.enviar(conn, { t: 's', i: 1, p: [0, 0, 0], y: 0, pi: 0, ro: 0, v: 0, c: 3, pr: 0.01, g: 1 });
+  await relay.quieto();
+  await host.baixar('KeyW');
+  for (let s = 0; s < 400 && !/º LUGAR/.test(await host.texto('#toast')); s += 1) await andar(relay, [host], 1000);
+  expect(await host.texto('#toast')).toMatch(/^1º LUGAR/);
+  await host.soltar('KeyW');
+  await andar(relay, [host], 24000);
+  expect(await host.visivel('#results')).toBe(true);
+  expect((await tela(host)).corrida).toMatch(/^PilotoTempoPontos1ºP1\d:\d\d\.\d\d\+252ºP2não chegou\+22$/);
 });
 
 test('online: quem entra depois de o campeonato começar fica fora dele', async ({ abrir }) => {
