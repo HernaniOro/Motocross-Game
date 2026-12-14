@@ -10,7 +10,7 @@ const teclas = require('./dados/p1-teclas.json');
 const VERMELHO_P1 = 0xC81E14, AZUL_FANTASMA = 0x9BD8FF;
 // As teclas gravadas fazem duas voltas na pista 4821: 0:37.97 e depois 0:37.64.
 // A largada leva 3,6 s e a moto cruza a linha 0,82 s depois; a 1ª volta fecha no quadro 2544.
-// Logo depois o jogador solta tudo e segura o freio: solta, a moto para e desce de ré pela linha.
+// Logo depois o jogador solta tudo e segura o freio: a moto freia e não fecha outra volta.
 const SO_A_PRIMEIRA_VOLTA = teclas.filter(([quadro]) => quadro < 2560)
   .concat(['KeyW', 'KeyA', 'KeyD'].map(c => [2560, 0, c]), [[2560, 1, 'KeyS']]);
 

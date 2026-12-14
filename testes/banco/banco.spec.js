@@ -27,7 +27,7 @@ test('o guidão chega a 90% em 0,12 s a 30, 60 e 144 quadros por segundo', () =>
   }
 });
 
-// Defeito corrigido: o atrito e o arrasto eram subtraídos da velocidade com qualquer sinal, e a
+// Defeito: o atrito e o arrasto eram subtraídos da velocidade com qualquer sinal, e a
 // moto parada em chão plano, sem gás nem freio, andava de ré sozinha até 6 m/s.
 test('sem gás nem freio no plano, a moto parada fica parada e a solta para, para a frente ou de ré', () => {
   const m = semTeclas();
