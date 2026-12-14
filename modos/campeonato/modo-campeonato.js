@@ -208,7 +208,8 @@ registrarModo({
     if(campInteiro(o.cod,1,99999999)&&parseInt(campo.value,10)!==o.cod)campo.value=o.cod;
     optGroup('optEtapas',[3,5,8].map(v=>({val:v,label:String(v)})),o.etapas,v=>{o.etapas=v;refreshMenu();});
     optGroup('optBaterias',[1,2].map(v=>({val:v,label:String(v)})),o.baterias,v=>{o.baterias=v;refreshMenu();});
-    if(campInteiro(o.cod,1,99999999)){
+    if(campConvidado())campNota('Na sala, o anfitrião escolhe o campeonato: etapas, baterias e código são os dele.');
+    else if(campInteiro(o.cod,1,99999999)){
       const e=etapasDoCampeonato(o.cod,o.etapas,CLIMAS.length)[0];
       campNota('campeonato #'+o.cod+' · '+o.etapas+' etapas de '+o.baterias+(o.baterias>1?' baterias':' bateria')+
         ' · começa na pista #'+e.pista+' ('+CLIMAS[e.clima].nome+')');

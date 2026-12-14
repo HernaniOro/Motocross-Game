@@ -170,6 +170,10 @@ const QUEBRAS = [
     de: 'quadro(){encerrarSeAcabou();},', para: '' },
   { jornada: '15', teste: 'online: quem entra depois', o_que: 'quem entra depois passa a largar no campeonato',
     de: 'if(NET.meuIdx>=o.nHuman){', para: 'if(false){' },
+  { jornada: '15', teste: 'online: o anfitrião', o_que: 'o menu do convidado volta a descrever um campeonato só dele',
+    de: 'if(campConvidado())campNota(', para: 'if(false)campNota(' },
+  { jornada: '15', teste: 'online: a contagem', o_que: 'trocar de modo no menu do anfitrião deixa de avisar a sala',
+    de: 'escolherModo(v);netModo();refreshMenu();});', para: 'escolherModo(v);refreshMenu();});' },
 ];
 
 const so = process.argv[2];

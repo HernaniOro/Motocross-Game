@@ -346,6 +346,10 @@ test('online: o anfitrião manda a etapa e a ordem oficial, as duas telas mostra
 
   await host.clicarTexto('optAI', '0');
   await escolherCampeonato(host, 4821);
+  await relay.quieto();
+  // o menu do convidado foi junto para o Campeonato e não descreve um campeonato que a sala não vai correr
+  expect(await ligados(conv, 'optModo')).toEqual(['Campeonato']);
+  expect(await conv.texto('#campNota')).toBe('Na sala, o anfitrião escolhe o campeonato: etapas, baterias e código são os dele.');
   await host.semear(7777);
   await host.clicar('#go');
   await relay.quieto();
@@ -453,6 +457,13 @@ test('online: a contagem do convidado desconta o tempo que ele levou montando a 
   expect([await host.texto('#toast'), await conv.texto('#toast')]).toEqual(['1', '1']);
   await andar(relay, [host, conv], 400, 100);
   expect([await host.texto('#toast'), await conv.texto('#toast')]).toEqual(['VAI!', 'VAI!']);
+
+  // o anfitrião volta ao menu e escolhe Corrida: o convidado, que estava no campeonato, vai junto
+  expect(await ligados(conv, 'optModo')).toEqual(['Campeonato']);
+  await host.tecla('Escape');
+  await host.clicarTexto('optModo', 'Corrida');
+  await relay.quieto();
+  expect(await ligados(conv, 'optModo')).toEqual(['Corrida']);
 });
 
 test('online: quem cruza a linha nos segundos finais, depois da espera, ainda entra na ordem com tempo', async ({ abrir }) => {
