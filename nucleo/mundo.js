@@ -29,7 +29,7 @@ const WORLD=520, HALF=WORLD/2, GRID=320, CELL=WORLD/(GRID-1);
 const SAMP=1700;                 // amostras da linha central
 const HW=4.7;                    // meia largura da pista
 const BLEND=5.4;                 // transição pista -> terreno
-const GRAV=18, LAUNCH=0.95, MAXSPD=33, GEARSPD=MAXSPD/6;
+const GRAV=18, LAUNCH=0.95, MAXSPD=33;
 const LAUNCH_KNEE=9, LAUNCH_MAX=12.4;
 // comprime o impulso no topo: mais velocidade não vira salto infinito
 function softCap(v){return v<=LAUNCH_KNEE?v:LAUNCH_MAX-(LAUNCH_MAX-LAUNCH_KNEE)*Math.exp(-(v-LAUNCH_KNEE)/(LAUNCH_MAX-LAUNCH_KNEE));}

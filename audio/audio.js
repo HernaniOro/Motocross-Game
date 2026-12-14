@@ -5,9 +5,9 @@
 // Cada moto toca os 6 loops de motor ao mesmo tempo; só os dois vizinhos do giro atual ficam audíveis.
 let AC=null,AUD=null,muted=false;
 const F0=[43,60,65,70,73,76];        // fundamental (Hz) medida em cada loop de motor, do mais grave ao mais agudo
-// frequência do modelo de giro (72–356 Hz, em escala log) mapeada na faixa dos loops (do mais grave até o mais agudo
+// frequência do modelo de giro (72–321 Hz, em escala log) mapeada na faixa dos loops (do mais grave até o mais agudo
 // esticado 1,4x): os seis loops se revezam ao longo das marchas e só o último passa da sua fundamental
-const FM_MIN=72,FM_MAX=356,F_MIN=F0[0],F_MAX=F0[5]*1.4;
+const FM_MIN=72,FM_MAX=321,F_MIN=F0[0],F_MAX=F0[5]*1.4;
 const DIST_MAX=130;                  // além disso a moto da CPU fica muda e nem atualiza o som
 const PAN_REF=6,PAN_ROLL=1.5;
 
@@ -93,11 +93,11 @@ function ouvinte(){
   return c.position;
 }
 
-// frequência do modelo de giro (a mesma de antes das amostras): sobe dentro de cada marcha e cai na troca
+// tom do motor pelo giro e pela marcha da física (rd.rpm e rd.gear, de fisica/cambio.js):
+// sobe dentro de cada marcha, cai na troca e cada marcha soa um pouco acima da anterior
 function giroMoto(rd){
-  const g=rd.gated?0:Math.floor(clamp(rd.speed,0,MAXSPD)/GEARSPD);
-  const rpm=rd.gated?rd.revs:clamp((rd.speed-g*GEARSPD)/GEARSPD,0,1);
-  const fm=72+rpm*205+g*11+(rd.grounded?0:24);
+  const lento=rd.perfil.giroLento,rpm=clamp((rd.rpm-lento)/(1-lento),0,1);   // 0 na marcha lenta: só o loop mais grave
+  const fm=FM_MIN+rpm*205+(rd.gear-1)*11;
   return {rpm:rpm,f:F_MIN*Math.pow(F_MAX/F_MIN,clamp((fm-FM_MIN)/(FM_MAX-FM_MIN),0,1))};
 }
 function ajustarMotor(m,F,vol){

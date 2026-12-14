@@ -7,8 +7,17 @@
 const PERFIS={
   mx:{
     nome:'mx',
-    potencia:24,            // m/s² de aceleração com o gás todo, em baixa velocidade
-    quedaDePotencia:0.86,   // quanto da potência some até a velocidade máxima
+    forcaDasMarchas:[25,21.5,17,13.5,7.5],   // m/s² de aceleração com o gás todo em cada marcha, no pico da curva de potência
+    marchas:[10,16,22.5,29,33.6],   // m/s em que cada marcha chega ao corte de giro
+    curvaDePotencia:[0.55,0.7,0.9,1,0.9,0.62],   // força do motor de 0 ao corte, de 20 em 20% do giro
+    giroDeSubir:0.9,        // giro em que a marcha sobe
+    giroDeDescer:0.76,      // giro, medido na marcha de baixo, em que a marcha desce
+    giroLento:0.12,         // marcha lenta
+    giroDeEmbreagem:0.45,   // giro que o gás todo segura em 1ª com a moto quase parada
+    tempoDeTroca:0.07,      // s sem força do motor a cada troca para cima
+    tempoDeCorte:0.05,      // s de ignição cortada quando o giro bate no limite
+    tempoDoGiro:0.05,       // s: constante com que o giro segue a roda no chão
+    tempoDoGiroNoAr:0.22,   // s: constante com que o giro sobe no ar, com a roda solta
     freio:19,               // m/s² de frenagem
     reCom:7,                // m/s² de aceleração da ré, com a moto parada e o freio apertado
     atritoPista:0.5,        // m/s² perdidos rodando em terra batida

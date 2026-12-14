@@ -4,7 +4,7 @@
 const el=id=>document.getElementById(id);
 const $kmh=el('kmh'),$cur=el('curTime'),$best=el('bestTime'),$lap=el('lapNum'),
       $pos=el('posNum'),$airbox=el('airbox'),$airT=el('airT'),$toast=el('toast'),
-      $bars=el('gearbar').children,$plate=el('plate');
+      $bars=el('gearbar').children,$rpm=el('rpmbar'),$plate=el('plate');
 function fmt(t){
   if(t===null||t===undefined)return '--:--.--';
   const m=Math.floor(t/60),s=t-m*60;
@@ -55,9 +55,10 @@ function updateHUD(dt){
     $best.textContent=fmt(S.best);
     $lap.textContent=Math.max(1,S.crossings)+'/'+voltas;
     $pos.textContent=(ORD[S.place]||'-')+' de '+riders.length;
-    const g=clamp(Math.floor(Math.abs(S.speed)/GEARSPD),0,5);
     $plate.style.setProperty('--v',clamp(Math.abs(S.speed)/MAXSPD,0,1).toFixed(3));
-    for(let i=0;i<6;i++)$bars[i].className=i<=g?'on':'';
+    for(let i=0;i<$bars.length;i++)$bars[i].className=i<S.gear?'on':'';
+    $rpm.style.setProperty('--giro',S.rpm.toFixed(3));
+    $rpm.classList.toggle('corte',S.corte>0);
     if(!S.grounded&&S.airTime>0.25){
       $airbox.classList.add('on');$airT.textContent=S.airTime.toFixed(1)+'s';
     } else $airbox.classList.remove('on');

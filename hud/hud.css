@@ -27,6 +27,10 @@
 #gearbar{position:relative;display:flex;gap:3px;margin-top:8px}
 #gearbar i{width:9px;height:5px;background:rgba(244,240,230,.18);border-radius:1px;transform:skewX(-20deg)}
 #gearbar i.on{background:var(--hivis)}
+/* conta-giros: enche com o giro do motor (--giro de 0 a 1) e fica vermelho no corte */
+#rpmbar{position:relative;width:57px;height:3px;margin-top:4px;background:rgba(244,240,230,.18);border-radius:1px;--giro:0}
+#rpmbar i{display:block;height:100%;width:calc(var(--giro)*100%);background:var(--chalk);border-radius:1px}
+#rpmbar.corte i{background:#D23B22}
 
 /* painel por jogador (tela dividida) */
 #phuds{position:absolute;inset:0;pointer-events:none}

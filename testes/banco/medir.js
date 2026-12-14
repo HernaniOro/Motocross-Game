@@ -1,5 +1,5 @@
 // Banco de medidas: roda a física do jogo no Node, sem navegador, e mede o que o
-// piloto sente: aceleração, velocidade máxima, frenagem, raio e força de curva,
+// piloto sente: aceleração, trocas de marcha, velocidade máxima, frenagem, raio e força de curva,
 // saltos por velocidade e pousos. Uso: node testes/banco/medir.js [semente...]
 const { carregar, novoPiloto } = require('./carregar');
 
@@ -15,6 +15,7 @@ function bancada(raiz) {
     rd.pos.set(x, A.terrainH(x, z), z); rd.yaw = yaw; rd.speed = v; rd.vy = 0; rd.pitch = 0; rd.roll = 0;
     rd.grounded = true; rd.smoothG = rd.prevSmoothG = rd.pos.y; rd.rateMax = 0; rd.squash = 0;
     rd.crashed = false; rd.throttle = 0; rd.brake = 0; rd.steer = 0; rd.steerIn = 0; rd.airTime = 0;
+    rd.gear = 1; rd.rpm = 0; rd.troca = 0; rd.corte = 0;
   }
   // O banco pilota o guidão direto: steerIn acompanha steer para o filtro de direção não interferir.
   const guidao = v => { rd.steer = v; rd.steerIn = v; };
@@ -32,10 +33,12 @@ function medir(raiz, sementes = PISTAS) {
   const { A, rd, parar, guidao, montarPista, chaoPlano } = bancada(raiz);
   function aceleracao(pista) {
     chaoPlano(pista); parar(0, -240, 0, 0);   // 480 m de reta até a borda do mundo
-    const r = { t50: null, t100: null, topo: 0 };
+    const r = { t50: null, t100: null, topo: 0, trocas: [] };
     for (let n = 0; n < 120 * 12; n++) {
+      const marcha = rd.gear;
       rd.throttle = 1; A.physics(rd, DT);
       const kmh = rd.speed * 3.6, t = (n + 1) * DT;
+      if (rd.gear !== marcha) r.trocas.push({ marcha: rd.gear, kmh: arred(kmh, 1), t: arred(t) });
       if (r.t50 === null && kmh >= 50) r.t50 = arred(t);
       if (r.t100 === null && kmh >= 100) r.t100 = arred(t);
     }
@@ -141,7 +144,32 @@ function semTeclas(raiz) {
   return { parada: { pista: parada(true), fora: parada(false) }, paraFrente: solta(6), deRe: solta(-6) };
 }
 
-module.exports = { medir, tempoDoGuidao, semTeclas, PISTAS };
+// Giro e marcha de 60 em 60 avos de segundo com a moto no ar, bem acima do chão:
+// `gas` diz, quadro a quadro, se o acelerador está apertado.
+function giroNoAr(kmh, gas, raiz) {
+  const A = carregar(raiz), rd = novoPiloto(A);
+  A.setSeed(PISTAS[0]); A.buildTrackData(); A.buildBuckets(); A.buildHeightmap();
+  A.H.fill(0); A.M.fill(1);
+  rd.speed = kmh / 3.6;
+  for (let n = 0; n < 60; n++) A.physics(rd, DT);      // meio segundo no chão para engatar a marcha da velocidade
+  const linhas = [];
+  for (let q = 0; q < gas.length; q++) {
+    for (let n = 0; n < 2; n++) {
+      rd.grounded = false; rd.pos.y = 500; rd.vy = 0;  // a física não chega a pousar
+      rd.throttle = gas[q] ? 1 : 0; A.physics(rd, DT);
+    }
+    linhas.push({ giro: rd.rpm, marcha: rd.gear, cortando: rd.corte > 0 });
+  }
+  return linhas;
+}
+// Força do motor (m/s²) com o gás todo, na marcha e no giro dados.
+function forcaDoMotor(marcha, giro, raiz) {
+  const A = carregar(raiz), rd = novoPiloto(A);
+  rd.gear = marcha; rd.speed = giro * A.PERFIL.marchas[marcha - 1]; rd.throttle = 1;
+  return A.forcaDoMotor(rd);
+}
+
+module.exports = { medir, tempoDoGuidao, semTeclas, giroNoAr, forcaDoMotor, PISTAS };
 if (require.main === module) {
   const sementes = process.argv.slice(2).map(Number);
   console.log(JSON.stringify(medir(undefined, sementes.length ? sementes : PISTAS), null, 1));
