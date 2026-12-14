@@ -64,8 +64,9 @@ async function pilotar(j, ms, noAr = null) {
 }
 const quedas = avisos => avisos.filter(a => /FACE|TORTO|PANCADA!|CAIU/.test(a));
 
-test('menu: Assistência começa em "não" e explica o que muda', async ({ abrir }) => {
-  const j = await abrir();
+test('menu: Assistência começa em "não", explica o que muda e deixa o Largar à vista em 1280×720', async ({ abrir }) => {
+  const j = await abrir({ viewport: { width: 1280, height: 720 } });
+  expect(await j.page.evaluate(() => document.getElementById('go').getBoundingClientRect().bottom)).toBeLessThanOrEqual(720);
   expect(await ligados(j, 'optAssist')).toEqual(['não']);
   expect(await j.texto('#assistNota')).toBe('Com técnica: no ar, acelerar baixa o nariz e frear levanta. Pouse no ângulo do chão.');
   await j.clicarTexto('optAssist', 'sim');

@@ -21,7 +21,11 @@ test('corrida completa: HUD, minimapa, tempo de voo e resultado', async ({ abrir
   expect(await j.texto('#airT')).toBe('1.0s');
   expect(await j.mapaPng()).toMatchSnapshot('minimapa-21s.png');
 
-  await j.avancar(27000);                       // 48 s: já passou da linha, melhor volta registrada
+  await j.avancar(500);                         // pousou sem ser perfeito: o aviso diz quanto voou
+  expect(await j.visivel('#toast')).toBe(true);
+  expect(await j.texto('#toast')).toBe('19 M DE VOO');
+
+  await j.avancar(26500);                       // 48 s: já passou da linha, melhor volta registrada
   expect(await j.hud()).toEqual({ kmh: 106, volta: '0:01.45', melhor: '0:42.15', voltaNum: '2/2', posicao: '2º de 4' });
   expect(await j.texto('#toast')).toBe('MELHOR VOLTA 0:42.15');
   expect(await j.mapaPng()).toMatchSnapshot('minimapa-48s.png');

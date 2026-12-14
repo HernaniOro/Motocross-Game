@@ -12,21 +12,24 @@ function chaoDoPouso(rd,fwd,gH){
 //   caindo em cima da face de um salto (subida forte à frente): cai;
 //   plano, caindo de mais de 3 m (o vão do double, ou passar da descida): perde 60% e cai se torta;
 //   até 6° do chão: perfeito; de 6° a 20°: perde velocidade em proporção; acima, a pancada derruba.
-function pousoComTecnica(rd,gp,mis,impact,gH){
+function pousoComTecnica(rd,gp,mis,impact,gH,dist){
   const p=rd.perfil;
   // subindo a rampa com as rodas quase no chão a moto só segue; é cair em cima da face que derruba
   if(gp>p.faceDoSalto&&impact>p.pancadaNaFace)return 'BATEU NA FACE';
   const pancada=Math.abs(gp)<p.planoDoPouso&&rd.airPeak-gH>p.alturaDaPancada;
   if(pancada&&mis>p.tortoNaPancada)return 'PANCADA!';
   if(mis>p.pousoTorto&&impact>p.pancadaTorta)return 'POUSO TORTO';
+  let aviso=null;
   if(pancada){
     rd.speed*=1-p.perdaNaPancada;
-    if(rd.human)flash('PANCADA NO PLANO','#F2D024');
+    aviso=['PANCADA NO PLANO','#F2D024'];
   } else if(mis<=p.pousoPerfeito){
-    if(rd.airTime>0.55&&gp<p.planoDoPouso){rd.speed=Math.min(MAXSPD,rd.speed+p.ganhoPerfeito);if(rd.human)flash('POUSO PERFEITO +','#7DD37B');}
+    if(rd.airTime>0.55&&gp<p.planoDoPouso){rd.speed=Math.min(MAXSPD,rd.speed+p.ganhoPerfeito);aviso=['POUSO PERFEITO +','#7DD37B'];}
   } else if(rd.airTime>p.esperaDoGiro){   // num voo mais curto as teclas nem chegaram a girar a moto
     rd.speed*=1-clamp((mis-p.pousoPerfeito)/(p.pousoTorto-p.pousoPerfeito),0,1.4)*p.perdaTorto;
   }
+  if(!aviso&&rd.airTime>0.9)aviso=[dist.toFixed(0)+' M DE VOO','#F2D024'];
+  if(aviso&&rd.human)flash(aviso[0],aviso[1]);
   return null;
 }
 // Pouso com assistência: o de antes da técnica. Só pancada extrema derruba.
@@ -52,7 +55,7 @@ function pouso(rd,fwd,gH,ajuda){
   if(rd.airTime<0.12){   // repique curto: não é pouso, não penaliza
     rd.grounded=true;rd.vy=0;rd.rateMax=0;rd.smoothG=gH;rd.prevSmoothG=gH;return true;
   }
-  const queda=ajuda?pousoComAjuda(rd,c.mis,impact,dist):pousoComTecnica(rd,c.gp,c.mis,impact,gH);
+  const queda=ajuda?pousoComAjuda(rd,c.mis,impact,dist):pousoComTecnica(rd,c.gp,c.mis,impact,gH,dist);
   if(queda){crash(rd,queda);return true;}
   rd.shake=clamp(impact/14,0,0.8);
   rd.grounded=true;rd.vy=0;rd.rateMax=0;rd.pitchVel=0;rd.squash=clamp(impact*0.035,0,0.42);

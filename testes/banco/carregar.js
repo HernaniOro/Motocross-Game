@@ -1,6 +1,6 @@
 // Carrega o código de física do jogo no Node, sem navegador: os mesmos arquivos do
 // index.html, na mesma ordem, dentro de um contexto vm. Só entram as pastas que a
-// física lê (mundo, pista, terreno e fisica); o resto do jogo não é necessário.
+// física e a CPU leem (mundo, pista, terreno, ia e fisica); o resto do jogo não é necessário.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');

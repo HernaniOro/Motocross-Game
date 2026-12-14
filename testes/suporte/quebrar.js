@@ -18,6 +18,8 @@ const QUEBRAS = [
     de: 'MAXSPD=33;', para: 'MAXSPD=33.5;' },
   { jornada: '03', o_que: 'cruzar a linha de novo depois de passar por ela na contramão vira volta',
     de: 'if(nula)return;', para: '' },
+  { jornada: '03', o_que: 'pouso com técnica sem aviso deixa de dizer quanto a moto voou',
+    de: "if(!aviso&&rd.airTime>0.9)aviso=[dist.toFixed(0)+' M DE VOO','#F2D024'];", para: '' },
   { jornada: '04', o_que: 'câmera longe 9.8 m → 13 m',
     de: 'near?5.9:9.8', para: 'near?5.9:13' },
   { jornada: '05', o_que: 'P2 também acelera com a tecla W',
