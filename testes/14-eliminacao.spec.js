@@ -131,12 +131,12 @@ test('tela dividida: a metade de quem saiu passa a seguir o líder', async ({ ab
   await j.largar();
   await j.reproduzir(teclas);                   // só o P1 corre; o P2 fica na largada
 
-  await j.avancar(40000);
+  await j.avancar(40000);                       // a CPU 44 passou o P1 antes dos 35 s
   expect(await paineis(j)).toEqual([
-    { nome: 'P1', pos: '1º', volta: 'V1/3' },
+    { nome: 'P1', pos: '2º', volta: 'V1/3' },
     { nome: 'P2', pos: '4º', volta: 'V1/3' }]);
 
-  await j.avancar(6550);                        // 46,55 s: a CPU 44 fechou a 1ª volta logo à frente do P1
+  await j.avancar(6300);                        // 46,3 s: a CPU 44 fechou a 1ª volta; o P1 fecha a dele aos 46,6 s
   expect(await j.texto('#toast')).toBe('P2 ELIMINADO');
   expect(await paineis(j)).toEqual([
     { nome: 'P1', pos: '2º', volta: 'V1/3' },
