@@ -32,7 +32,7 @@ function carregar(raiz = RAIZ_DO_JOGO) {
   const ctx = vm.createContext({ THREE, Math: Mat, console, Float32Array, Uint8Array });
   const codigo = [PRELUDIO, ...arquivosDaFisica(raiz).map(f => fs.readFileSync(path.join(raiz, f), 'utf8'))].join('\n');
   vm.runInContext(codigo, ctx);
-  vm.runInContext(`this.api={RACE,physics,passoDeFisica,respawn,buildTrackData,buildBuckets,buildHeightmap,terrainH,nearestSample,
+  vm.runInContext(`this.api={RACE,physics,passoDeFisica,forcaDoMotor,respawn,buildTrackData,buildBuckets,buildHeightmap,terrainH,nearestSample,
     get P(){return P},get T(){return T},get features(){return features},get dsm(){return dsm},get SAMP(){return SAMP},
     get H(){return H},get M(){return M},get GRID(){return GRID},
     setSeed(s){seed=s;rnd=mulberry32(s);},
@@ -50,6 +50,7 @@ function novoPiloto(A) {
     crashed: false, crashT: 0, semContato: 0, toqueT: 0, crashSpin: new THREE.Vector3(), airTime: 0, airStart: new THREE.Vector3(),
     airDist: 0, bestAir: 0, progress: 0, prevProgress: 0, raceProgress: 0, crossings: 0,
     lapT: 0, raceT: 0, finished: false, shake: 0, wheelSpin: 0, lastIdx: 0, gated: false, revs: 0,
+    gear: 1, rpm: 0, troca: 0, corte: 0,
   };
   return rd;
 }

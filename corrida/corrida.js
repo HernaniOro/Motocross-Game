@@ -30,7 +30,7 @@ function makeRider(idx,human,skill){
     progress:0,prevProgress:0,raceProgress:0,crossings:0,
     lapT:0,best:null,raceT:0,finished:false,finishT:0,place:0,
     camMode:0,shake:0,wheelSpin:0,lastIdx:0,aiLine:0,aiDesvio:0,aiTimer:0,
-    gated:true,reaction:0,revs:0,
+    gated:true,reaction:0,revs:0,gear:1,rpm:0,troca:0,corte:0,
     cam:{pos:new THREE.Vector3(),y:0,lift:0,ready:false,fpY:0,fpP:0,fpR:0,fpOn:false}
   };
 }

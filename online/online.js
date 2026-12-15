@@ -155,6 +155,9 @@ function interpolaRemoto(rd,dt){
   rd.crossings=n.crossings;rd.progress=n.progress;
   rd.raceProgress=rd.crossings+rd.progress;
   rd.wheelSpin+=rd.speed/rd.mesh.wheelRad*dt;
+  // marcha e giro não viajam na mensagem: saem da velocidade recebida
+  rd.gear=marchaPelaVelocidade(rd.perfil,rd.speed);
+  rd.rpm=clamp(giroDaRoda(rd),rd.perfil.giroLento,1);
   rd.gated=false;
 }
 
