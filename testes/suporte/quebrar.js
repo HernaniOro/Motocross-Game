@@ -31,7 +31,7 @@ const QUEBRAS = [
   { jornada: '06', o_que: 'R do convidado põe na pista a moto do anfitrião',
     de: "if(e.code==='KeyR'&&S)respawn(S);", para: "if(e.code==='KeyR'&&S)respawn(riders[0]);" },
   { jornada: '06', o_que: 'C do convidado troca a câmera da moto do anfitrião',
-    de: "if(e.code==='KeyC'&&S){S.camMode", para: "if(e.code==='KeyC'&&S){const S=riders[0];S.camMode" },
+    de: "if(e.code==='KeyC'&&S)trocarCamera(S,true);", para: "if(e.code==='KeyC'&&S)trocarCamera(riders[0],true);" },
   { jornada: '07', o_que: 'botão direito do toque vira esquerdo',
     de: "bindTouch('tR','r')", para: "bindTouch('tR','l')" },
   { jornada: '08', o_que: 'menu deixa de baixar CPUs de 5 para 4 com 2 jogadores',
