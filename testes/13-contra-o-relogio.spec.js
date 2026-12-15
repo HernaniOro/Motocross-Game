@@ -5,14 +5,14 @@
 // 40 mais recentes; Pista do dia pela data local; só no jogo local).
 const { test, expect } = require('./suporte/jogo');
 const { Relay } = require('./suporte/relay');
-const teclas = require('./dados/p1-teclas.json');
+const teclas = require('./dados/p1-teclas-relogio.json');
 
 const VERMELHO_P1 = 0xC81E14, AZUL_FANTASMA = 0x9BD8FF;
-// As teclas gravadas fazem duas voltas na pista 4821: 0:42.15 e depois 0:41.30.
-// A largada leva 3,6 s e a moto cruza a linha 0,82 s depois; a 1ª volta fecha no quadro 2794.
+// As teclas gravadas no contra o relógio fazem duas voltas na pista 4821: 0:41.99 e depois 0:41.90.
+// A largada leva 3,6 s e a moto cruza a linha 0,82 s depois; a 1ª volta fecha no quadro 2785.
 // Logo depois o jogador solta tudo e segura o freio: a moto freia e não fecha outra volta.
-const SO_A_PRIMEIRA_VOLTA = teclas.filter(([quadro]) => quadro < 2810)
-  .concat(['KeyW', 'KeyA', 'KeyD'].map(c => [2810, 0, c]), [[2810, 1, 'KeyS']]);
+const SO_A_PRIMEIRA_VOLTA = teclas.filter(([quadro]) => quadro < 2800)
+  .concat(['KeyW', 'KeyA', 'KeyD'].map(c => [2800, 0, c]), [[2800, 1, 'KeyS']]);
 
 const painel = j => j.page.evaluate(() => {
   const t = id => document.getElementById(id).textContent;
@@ -88,7 +88,7 @@ test('fantasma: a 1ª volta volta na 2ª pelo mesmo traçado, sobrevive a recarr
 
   // volta 2: o jogador solta tudo depois da linha e o fantasma segue sozinho
   const p = await ate(j, 2, 1.6);
-  expect(p.recorde).toBe('0:42.15');
+  expect(p.recorde).toBe('0:41.99');
   expect(p.lado).toBe('atras');
   expect(p.dif).toMatch(/^\+\d+\.\d\d$/);
   await j.foto('fantasma-a-frente.png');
@@ -104,7 +104,7 @@ test('fantasma: a 1ª volta volta na 2ª pelo mesmo traçado, sobrevive a recarr
   expect(fim.lado).toBe('atras');
 
   await j.tecla('Escape');
-  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:42.15');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:41.99');
   expect((await guardado(j)).fantasmas[4821].d.length).toBeLessThanOrEqual(15000);
 
   // recarregada, a página traz fantasma e recorde; as mesmas teclas andam junto com ele
@@ -112,15 +112,15 @@ test('fantasma: a 1ª volta volta na 2ª pelo mesmo traçado, sobrevive a recarr
   await j.esperarCarga();
   await entrar(j, teclas);
   const junto = await ate(j, 1, 19);
-  expect(junto.recorde).toBe('0:42.15');
+  expect(junto.recorde).toBe('0:41.99');
   expect(Math.abs(numero(junto.dif))).toBeLessThan(0.05);
-  // a 2ª volta das teclas é 0,85 s mais rápida que o fantasma: perto do fim, verde e negativa
-  const frente = await ate(j, 2, 40.8);
+  // a 2ª volta das teclas é 0,09 s mais rápida que o fantasma: perto do fim, verde e negativa
+  const frente = await ate(j, 2, 41.4);
   expect(frente.lado).toBe('frente');
-  expect(numero(frente.dif)).toBeGreaterThan(-0.93);
-  expect(numero(frente.dif)).toBeLessThan(-0.77);
-  expect((await ate(j, 3, 0.1)).recorde).toBe('0:41.30');
-  expect((await guardado(j)).fantasmas[4821].t).toBeCloseTo(41.30, 2);
+  expect(numero(frente.dif)).toBeGreaterThan(-0.17);
+  expect(numero(frente.dif)).toBeLessThan(-0.01);
+  expect((await ate(j, 3, 0.1)).recorde).toBe('0:41.90');
+  expect((await guardado(j)).fantasmas[4821].t).toBeCloseTo(41.90, 2);
 });
 
 test('uma volta mais lenta não troca o fantasma guardado', async ({ abrir }) => {
@@ -158,7 +158,7 @@ test('janela anônima: o fantasma vale enquanto a aba está aberta, sem erro', a
   await entrar(j, SO_A_PRIMEIRA_VOLTA);
   expect((await ate(j, 1, 19)).dif).toBe('--');
   const p = await ate(j, 2, 3);
-  expect(p.recorde).toBe('0:42.15');
+  expect(p.recorde).toBe('0:41.99');
   expect(p.lado).toBe('atras');
   expect(await j.centroDaCor(AZUL_FANTASMA)).not.toBe(null);
 });

@@ -95,9 +95,10 @@ test('convidado pilota a própria moto: o painel é dele, o anfitrião o vê and
   await relay.quieto();
 
   // só o anfitrião acelera: o convidado, sem acelerar, só desce a rampa da largada e todos passam por ele
-  // (a CPU que larga atrás dele não o atravessa: contorna, e termina de passar 6 s depois de entrar na sala)
+  // (a CPU que larga atrás dele não o atravessa: contorna, e termina de passar 6 s depois de entrar na sala);
+  // aos 8 s o anfitrião está no ar do 1º salto, antes de pousar com o gás segurado e cair
   await host.baixar('KeyW');
-  await andar(relay, [host, conv], 9000);
+  await andar(relay, [host, conv], 8000);
   const doHost = (await host.hud()).kmh;
   expect(doHost).toBeGreaterThan(40);
   const doConvidado = await conv.hud();

@@ -53,8 +53,8 @@ function novoPiloto(A) {
     throttle: 0, brake: 0, steer: 0, steerIn: 0, lean: 0, perfil: A.PERFIL,
     crashed: false, crashT: 0, semContato: 0, toqueT: 0, crashSpin: new THREE.Vector3(), airTime: 0, airStart: new THREE.Vector3(),
     airDist: 0, bestAir: 0, airPeak: 0, progress: 0, prevProgress: 0, raceProgress: 0, crossings: 0,
-    lapT: 0, raceT: 0, finished: false, shake: 0, wheelSpin: 0, lastIdx: 0, gated: false, revs: 0,
-    gear: 1, rpm: 0, troca: 0, corte: 0,
+    lapT: 0, raceT: 0, finished: false, shake: 0, wheelSpin: 0, lastIdx: 0, aiLine: 0, aiDesvio: 0, aiTimer: 0,
+    gated: false, revs: 0, gear: 1, rpm: 0, troca: 0, corte: 0,
   };
   return rd;
 }
