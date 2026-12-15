@@ -51,7 +51,7 @@ test('menu: sem linha Voltas, diz quantas voltas a corrida terá e não larga co
 });
 
 // As teclas gravadas fazem duas voltas boas na pista 4821 e param: o P1 passa pelas duas
-// primeiras saídas e, parado na 3ª volta, é o último quando a CPU 44 a fecha.
+// primeiras saídas e, parado na 3ª volta, é o último quando a CPU 11 a fecha.
 test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem das saídas', async ({ abrir }) => {
   const j = await abrir();
   await escolher(j);
@@ -59,22 +59,22 @@ test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem
   await j.reproduzir(teclas);
   expect(await painel(j)).toEqual({ volta: '1/3', posicao: '- de 4', sai: '-', eu: false });
 
-  await j.avancar(40000);                       // 40 s: 1ª volta, ninguém saiu; o P1 lidera
-  expect(await painel(j)).toEqual({ volta: '1/3', posicao: '1º de 4', sai: 'CPU 8', eu: false });
+  await j.avancar(40000);                       // 40 s: 1ª volta, ninguém saiu; a CPU 11 lidera e o P1 é o 2º
+  expect(await painel(j)).toEqual({ volta: '1/3', posicao: '2º de 4', sai: 'CPU 8', eu: false });
 
-  await j.avancar(5000);                        // 45 s: o P1 fechou a 1ª volta e a CPU 8 saiu
-  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '1º de 4', sai: 'CPU 44', eu: false });
+  await j.avancar(5000);                        // 45 s: a CPU 11 fechou a 1ª volta e a CPU 8 saiu
+  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '2º de 4', sai: 'CPU 44', eu: false });
 
   await j.avancar(30000);                       // 75 s: a CPU 44 segue em último
-  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '1º de 4', sai: 'CPU 44', eu: false });
+  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '2º de 4', sai: 'CPU 44', eu: false });
 
-  await j.avancar(10000);                       // 85 s: a CPU 44 passou a CPU 11, que saiu; o P1 parou e a CPU 44 lidera
+  await j.avancar(10000);                       // 85 s: a CPU 11 fechou a 2ª volta e a CPU 44 saiu; o P1 parou e é o último
   expect(await painel(j)).toEqual({ volta: '3/3', posicao: '2º de 4', sai: 'P1', eu: true });
   expect(await j.visivel('#elimAviso')).toBe(false);
 
-  await j.avancar(36000);                       // a CPU 44 fecha a 3ª volta: o P1 sai e ela vence
+  await j.avancar(36000);                       // a CPU 11 fecha a 3ª volta: o P1 sai e ela vence
   expect(await j.texto('#toast')).toBe('VOCÊ FOI ELIMINADO');
-  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 44');
+  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 11');
   expect(await j.visivel('#elimAviso')).toBe(true);
   expect(await painel(j)).toEqual({ volta: '3/3', posicao: '2º · fora', sai: '-', eu: false });
 
@@ -82,9 +82,9 @@ test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem
   expect(await j.visivel('#results')).toBe(true);
   expect(await j.texto('#resTable')).toBe(
     'PilotoSaídaMelhor volta' +
-    '1ºCPU 44venceu em 1:55.450:37.40' +
+    '1ºCPU 11venceu em 1:53.830:37.51' +
     '2ºP1saiu na volta 30:37.81' +
-    '3ºCPU 11saiu na volta 20:38.32' +
+    '3ºCPU 44saiu na volta 20:38.57' +
     '4ºCPU 8saiu na volta 1--:--.--');
   await j.foto('resultado-eliminacao.png');
 });
@@ -133,14 +133,16 @@ test('tela dividida: a metade de quem saiu passa a seguir o líder', async ({ ab
 
   await j.avancar(40000);
   expect(await paineis(j)).toEqual([
-    { nome: 'P1', pos: '1º', volta: 'V1/3' },
+    { nome: 'P1', pos: '2º', volta: 'V1/3' },
     { nome: 'P2', pos: '4º', volta: 'V1/3' }]);
 
-  await j.avancar(6000);                        // 46 s: o P1 fechou a 1ª volta na frente
+  await j.avancar(2000);                        // 42 s: a CPU 44 fechou a 1ª volta na frente; o aviso do P1 vem meio segundo depois
   expect(await j.texto('#toast')).toBe('P2 ELIMINADO');
+
+  await j.avancar(4000);                        // 46 s: o P1 fechou a 1ª volta em 2º
   expect(await paineis(j)).toEqual([
-    { nome: 'P1', pos: '1º', volta: 'V2/3' },
-    { nome: 'P2', pos: '4º', volta: 'FORA · vendo P1' }]);
+    { nome: 'P1', pos: '2º', volta: 'V2/3' },
+    { nome: 'P2', pos: '4º', volta: 'FORA · vendo CPU 44' }]);
   await j.foto('tela-dividida-eliminado.png');
 });
 
@@ -194,9 +196,9 @@ test('sala online: o anfitrião decide as saídas e as duas telas mostram o mesm
   const tabela = await host.texto('#resTable');
   expect(tabela).toBe(
     'PilotoSaídaMelhor volta' +
-    '1ºCPU 44venceu em 1:57.670:37.81' +
+    '1ºCPU 44venceu em 1:54.830:37.54' +
     '2ºP1saiu na volta 30:37.81' +
-    '3ºCPU 8saiu na volta 20:39.74' +
+    '3ºCPU 8saiu na volta 20:40.60' +
     '4ºP2saiu na volta 1--:--.--');
   expect(await conv.texto('#resTable')).toBe(tabela);
 });
