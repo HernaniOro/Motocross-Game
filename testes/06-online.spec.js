@@ -158,6 +158,9 @@ test('online trava a tela dividida e "Sair" volta ao jogo local', async ({ abrir
 // repetível com a rede no meio; por isso estes dois testes põem a moto do convidado no lugar
 // (S, riders) e leem as posições, como as jornadas 10 e 11 fazem.
 const LARGURA = 0.8;   // m, a largura da cápsula de cada moto no plano
+// A largada desta pista fica numa descida, e sem gás as motos andam sozinhas. A pista vem fixa
+// porque a de abertura depende de quantos números o three.js sorteia ao montar o mundo.
+const PISTA_RAMPA = 6037;
 // onde a moto i está em relação à moto do jogador desta página: m à frente e m para o lado dela
 const relativa = (j, i) => j.page.evaluate(i => {
   const o = riders[i], fx = Math.sin(S.yaw), fz = Math.cos(S.yaw), ex = o.pos.x - S.pos.x, ez = o.pos.z - S.pos.z;
@@ -168,6 +171,7 @@ test('convidado que encosta no anfitrião é afastado, e bater por trás derruba
   const relay = new Relay();
   const host = await abrir({ semente: 11, peer: 'falso', relay });
   const conv = await abrir({ semente: 222, peer: 'falso', relay });
+  await host.codigo(PISTA_RAMPA);
   await host.clicar('#btnCriar');
   await relay.quieto();
   const sala = (await status(host)).match(/^Sala (\w{5}) /)[1];
@@ -216,6 +220,7 @@ test('convidado que encosta no anfitrião é afastado, e bater por trás derruba
 test('anfitrião é empurrado de lado pela posição que recebe do convidado', async ({ abrir }) => {
   const relay = new Relay();
   const host = await abrir({ semente: 11, peer: 'falso', relay });
+  await host.codigo(PISTA_RAMPA);
   await host.clicar('#btnCriar');
   await relay.quieto();
   const sala = (await status(host)).match(/^Sala (\w{5}) /)[1];
