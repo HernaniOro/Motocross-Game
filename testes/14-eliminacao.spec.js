@@ -50,8 +50,9 @@ test('menu: sem linha Voltas, diz quantas voltas a corrida terá e não larga co
   await j.foto('menu-eliminacao.png');
 });
 
-// As teclas gravadas fazem duas voltas boas na pista 4821 e param: o P1 passa pelas duas
-// primeiras saídas e, parado na 3ª volta, é o último quando a CPU 11 a fecha.
+// As teclas gravadas fazem duas voltas na pista 4821 e param. O P1 passa pela 1ª saída (a da
+// CPU 44), mas cai num pouso e é o último quando o líder fecha a 2ª volta; a CPU 11 sai na 3ª
+// e a CPU 8 vence.
 test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem das saídas', async ({ abrir }) => {
   const j = await abrir();
   await escolher(j);
