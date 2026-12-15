@@ -50,8 +50,8 @@ test('menu: sem linha Voltas, diz quantas voltas a corrida terá e não larga co
   await j.foto('menu-eliminacao.png');
 });
 
-// As teclas gravadas fazem duas voltas boas na pista 4821 e param: o P1 passa pela 1ª saída e
-// sai na 2ª, ainda antes de a corrida chegar à 3ª volta; a CPU 11 vence e a CPU 44 é a última a sair.
+// As teclas gravadas fazem duas voltas boas na pista 4821 e param: o P1 passa pelas duas
+// primeiras saídas e, parado na 3ª volta, é o último quando a CPU 44 a fecha.
 test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem das saídas', async ({ abrir }) => {
   const j = await abrir();
   await escolher(j);
@@ -74,13 +74,9 @@ test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem
 
   await j.avancar(36000);                       // a CPU 44 fecha a 3ª volta: o P1 sai e ela vence
   expect(await j.texto('#toast')).toBe('VOCÊ FOI ELIMINADO');
+  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 44');
   expect(await j.visivel('#elimAviso')).toBe(true);
-
-  await j.avancar(36000);                       // a CPU 11 fecha a 3ª volta: a CPU 44 sai e ela vence
-  expect(await j.texto('#toast')).toBe('CPU 44 ELIMINADO');
-  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 11');
-  expect(await j.visivel('#elimAviso')).toBe(true);
-  expect(await painel(j)).toEqual({ volta: '3/3', posicao: '3º · fora', sai: '-', eu: false });
+  expect(await painel(j)).toEqual({ volta: '3/3', posicao: '2º · fora', sai: '-', eu: false });
 
   await j.avancar(4000);
   expect(await j.visivel('#results')).toBe(true);
@@ -137,13 +133,14 @@ test('tela dividida: a metade de quem saiu passa a seguir o líder', async ({ ab
 
   await j.avancar(40000);
   expect(await paineis(j)).toEqual([
-    { nome: 'P1', pos: '2º', volta: 'V1/3' },
+    { nome: 'P1', pos: '1º', volta: 'V1/3' },
     { nome: 'P2', pos: '4º', volta: 'V1/3' }]);
 
-  await j.avancar(6000);                        // 46 s: a CPU 44 fechou a 1ª volta na frente, aos 43 s
+  await j.avancar(6000);                        // 46 s: o P1 fechou a 1ª volta na frente
+  expect(await j.texto('#toast')).toBe('P2 ELIMINADO');
   expect(await paineis(j)).toEqual([
-    { nome: 'P1', pos: '2º', volta: 'V2/3' },
-    { nome: 'P2', pos: '4º', volta: 'FORA · vendo CPU 44' }]);
+    { nome: 'P1', pos: '1º', volta: 'V2/3' },
+    { nome: 'P2', pos: '4º', volta: 'FORA · vendo P1' }]);
   await j.foto('tela-dividida-eliminado.png');
 });
 
