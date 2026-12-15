@@ -94,9 +94,8 @@ test('um salvo de versão mais nova não é sobrescrito', async ({ abrir }) => {
   expect(await j.page.evaluate(() => localStorage.getItem('dirtline'))).toBe(novo);
 });
 
-// A moto só anda de ré quando o atrito e o arrasto, que ignoram o sentido da velocidade,
-// a empurram para trás; um teste por teclas dependeria disso, que a física nova deve mudar.
-// Por isso a moto é posta antes e depois da linha.
+// Nenhuma tecla leva a moto de ré: ela só anda para trás descendo uma ladeira. Por isso a moto
+// é posta antes e depois da linha.
 test('volta com passagem de ré pela linha não vira recorde', async ({ abrir }) => {
   const j = await abrir();
   await j.page.evaluate(() => localStorage.setItem('dirtline',

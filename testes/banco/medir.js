@@ -7,7 +7,8 @@ const DT = 1 / 120;
 const PISTAS = [4321, 1234, 5678, 8888];
 const arred = (v, c = 2) => +v.toFixed(c);
 
-function medir(raiz, sementes = PISTAS) {
+// A moto do banco e o que a põe num ponto do mundo, numa pista montada ou no chão plano.
+function bancada(raiz) {
   const A = carregar(raiz);
   const rd = novoPiloto(A);
   function parar(x, z, yaw, v) {
@@ -17,11 +18,18 @@ function medir(raiz, sementes = PISTAS) {
   }
   // O banco pilota o guidão direto: steerIn acompanha steer para o filtro de direção não interferir.
   const guidao = v => { rd.steer = v; rd.steerIn = v; };
-
+  function montarPista(semente) {
+    A.setSeed(semente); A.buildTrackData(); A.buildBuckets(); A.buildHeightmap();
+  }
   function chaoPlano(pista) {
     A.H.fill(0); A.M.fill(pista ? 1 : 0);
     parar(0, 0, 0, 0);
   }
+  return { A, rd, parar, guidao, montarPista, chaoPlano };
+}
+
+function medir(raiz, sementes = PISTAS) {
+  const { A, rd, parar, guidao, montarPista, chaoPlano } = bancada(raiz);
   function aceleracao(pista) {
     chaoPlano(pista); parar(0, -240, 0, 0);   // 480 m de reta até a borda do mundo
     const r = { t50: null, t100: null, topo: 0 };
@@ -53,7 +61,7 @@ function medir(raiz, sementes = PISTAS) {
   }
 
   function saltos(semente) {
-    A.setSeed(semente); A.buildTrackData(); A.buildBuckets(); A.buildHeightmap();
+    montarPista(semente);
     const { P, T, dsm, SAMP } = A, vistos = {}, saida = [];
     for (const f of A.features) {
       if (vistos[f.type]) continue; vistos[f.type] = 1;
@@ -90,7 +98,7 @@ function medir(raiz, sementes = PISTAS) {
   }
 
   // o chão plano precisa de uma pista montada para o progresso da volta existir
-  A.setSeed(sementes[0]); A.buildTrackData(); A.buildBuckets(); A.buildHeightmap();
+  montarPista(sementes[0]);
   const plano = {
     pista: aceleracao(true), fora: aceleracao(false), frenagem: frenagem(),
     curvaNaPista: curvas(true), curvaForaDaPista: curvas(false),
@@ -111,7 +119,29 @@ function tempoDoGuidao(fps, raiz) {
   return arred(t, 4);
 }
 
-module.exports = { medir, tempoDoGuidao, PISTAS };
+// Sem gás nem freio em chão plano: a moto parada por 30 s, na pista e fora dela, e a moto
+// solta a 6 m/s, para a frente e de ré, até parar e por mais 5 s.
+function semTeclas(raiz) {
+  const { A, rd, parar, montarPista, chaoPlano } = bancada(raiz);
+  montarPista(PISTAS[0]);
+  const kmh = () => arred(rd.speed * 3.6, 1) + 0, metros = () => arred(rd.pos.z, 1) + 0;   // + 0: -0 vira 0
+  function parada(pista) {
+    chaoPlano(pista);
+    for (let n = 0; n < 120 * 30; n++) A.physics(rd, DT);
+    return { kmh: kmh(), andou: metros() };
+  }
+  function solta(v) {
+    chaoPlano(true); parar(0, 0, 0, v);
+    let n = 0;
+    for (; n < 120 * 60 && rd.speed !== 0; n++) A.physics(rd, DT);
+    const r = { tempo: arred(n * DT, 1), andou: metros() };
+    for (let m = 0; m < 120 * 5; m++) A.physics(rd, DT);
+    return Object.assign(r, { kmhDepois: kmh(), andouDepois: metros() });
+  }
+  return { parada: { pista: parada(true), fora: parada(false) }, paraFrente: solta(6), deRe: solta(-6) };
+}
+
+module.exports = { medir, tempoDoGuidao, semTeclas, PISTAS };
 if (require.main === module) {
   const sementes = process.argv.slice(2).map(Number);
   console.log(JSON.stringify(medir(undefined, sementes.length ? sementes : PISTAS), null, 1));
