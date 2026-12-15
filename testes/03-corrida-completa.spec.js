@@ -13,7 +13,7 @@ test('corrida completa: HUD, minimapa, tempo de voo e resultado', async ({ abrir
 
   await j.avancar(5000);
   expect(await j.texto('#toast')).toBe('HOLESHOT!');
-  expect(await j.hud()).toEqual({ kmh: 93, volta: '0:00.63', melhor: '--:--.--', voltaNum: '1/2', posicao: '2º de 4' });
+  expect(await j.hud()).toEqual({ kmh: 94, volta: '0:00.59', melhor: '--:--.--', voltaNum: '1/2', posicao: '2º de 4' });
 
   await j.avancar(15000);                       // 20 s: no ar
   expect(await j.hud()).toEqual({ kmh: 108, volta: '0:15.59', melhor: '--:--.--', voltaNum: '1/2', posicao: '2º de 4' });

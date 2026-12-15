@@ -50,8 +50,8 @@ test('menu: sem linha Voltas, diz quantas voltas a corrida terá e não larga co
   await j.foto('menu-eliminacao.png');
 });
 
-// As teclas gravadas fazem duas voltas boas na pista 4821 e param: o P1 passa pelas duas
-// primeiras saídas e, parado na 3ª volta, é o último quando a CPU 44 a fecha.
+// As teclas gravadas fazem duas voltas boas na pista 4821: o P1 passa pela 1ª saída e perde o
+// 2º lugar para a CPU 44 no fim da 2ª volta, quando é o último e sai; a CPU 11 sai na 3ª.
 test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem das saídas', async ({ abrir }) => {
   const j = await abrir();
   await escolher(j);
@@ -72,11 +72,16 @@ test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem
   expect(await painel(j)).toEqual({ volta: '3/3', posicao: '2º de 4', sai: 'P1', eu: true });
   expect(await j.visivel('#elimAviso')).toBe(false);
 
-  await j.avancar(36000);                       // a CPU 44 fecha a 3ª volta: o P1 sai e ela vence
+  await j.avancar(9500);                        // 82,5 s: a CPU 44 passou o P1, a CPU 11 fechou a 2ª volta e o P1 saiu
   expect(await j.texto('#toast')).toBe('VOCÊ FOI ELIMINADO');
-  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 44');
+  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 11');
   expect(await j.visivel('#elimAviso')).toBe(true);
-  expect(await painel(j)).toEqual({ volta: '3/3', posicao: '2º · fora', sai: '-', eu: false });
+  expect(await painel(j)).toEqual({ volta: '3/3', posicao: '3º · fora', sai: 'CPU 44', eu: false });
+
+  await j.avancar(36000);                       // a CPU 44 passa a CPU 11 e fecha a 3ª volta: a CPU 11 sai e ela vence
+  expect(await j.texto('#toast')).toBe('CPU 11 ELIMINADO');
+  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 44');
+  expect(await painel(j)).toEqual({ volta: '3/3', posicao: '3º · fora', sai: '-', eu: false });
 
   await j.avancar(4000);
   expect(await j.visivel('#results')).toBe(true);

@@ -131,6 +131,13 @@ class Jogo {
       return { kmh: +t('kmh'), volta: t('curTime'), melhor: t('bestTime'), voltaNum: t('lapNum'), posicao: t('posNum') };
     });
   }
+  // barra de marchas e conta-giros do velocímetro: quantas barras acesas, de quantas, e a fração cheia do conta-giros
+  marchas() {
+    return this.page.evaluate(() => {
+      const giro = document.querySelector('#rpmbar i').getBoundingClientRect().width / document.getElementById('rpmbar').getBoundingClientRect().width;
+      return { acesas: document.querySelectorAll('#gearbar i.on').length, barras: document.querySelectorAll('#gearbar i').length, giro: +giro.toFixed(2) };
+    });
+  }
   async mapaPng() {
     const url = await this.page.evaluate(() => document.getElementById('map').toDataURL());
     return Buffer.from(url.split(',')[1], 'base64');

@@ -43,7 +43,8 @@ test('gatilho apertado pela metade acelera menos que o todo', async ({ abrir }) 
   };
   const todo = await depoisDe(1), parcial = await depoisDe(0.7);
   expect(parcial).toBeGreaterThan(5);
-  expect(parcial).toBeLessThan(todo * 0.9);
+  // com as marchas, o gás todo perde 0,07 s de força a cada troca e a diferença em 1,5 s de corrida fica perto de 9%
+  expect(parcial).toBeLessThan(todo * 0.95);
 });
 
 test('analógico esquerdo: sentido da curva, zona morta e voltar à pista', async ({ abrir }) => {
