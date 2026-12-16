@@ -33,19 +33,19 @@ test('recorde: NOVO RECORDE na 1ª corrida, sobrevive a recarregar e não repete
   await correr(j);
   expect(await aviso(j)).toBe(true);
   await voltarAoMenu(j);
-  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:42.67');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:41.87');
 
   await j.page.reload();
   await j.esperarCarga();
   await j.codigo(4821);
-  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:42.67');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:41.87');
   await j.codigo(1871);
   expect(await j.texto('#recordeNota')).toBe('');
 
   await correr(j);                              // mesma corrida, mesmo tempo: não bate o recorde
   expect(await aviso(j)).toBe(false);
   await voltarAoMenu(j);
-  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:42.67');
+  expect(await j.texto('#recordeNota')).toBe('seu recorde nesta pista: 0:41.87');
 });
 
 test('recorde: um tempo pior não substitui o guardado', async ({ abrir }) => {

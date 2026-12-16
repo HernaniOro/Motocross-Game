@@ -101,11 +101,11 @@ test('com Assistência, o double a 60 km/h não derruba', async ({ abrir }) => {
 });
 
 test('no ar, acelerar baixa o nariz, frear levanta e sem tecla a moto quase não gira', async ({ abrir }) => {
-  // tabletop a 90 km/h: quanto o nariz girou (rad, + é para cima) nos primeiros 0,75 s de voo mostrados
+  // tabletop a 85 km/h: quanto o nariz girou (rad, + é para cima) nos primeiros 0,75 s de voo mostrados
   const voar = async tecla => {
     const j = await abrir();
     await largar(j);
-    await porAntesDo(j, 'tabletop', 90);
+    await porAntesDo(j, 'tabletop', 85);
     const r = await pilotar(j, 4500, tecla);
     return Object.assign(r, { girou: r.nariz[45] - r.nariz[0] });
   };

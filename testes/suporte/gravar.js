@@ -56,6 +56,7 @@ async function gravar(browser, arquivo, meiaVolta, relogio) {
     };
     // fases da meia-volta: cpu → freia → vira → contramao → freia2 → vira2 → cpu2
     let fase = 'cpu', f = 0;
+    const ALIVIO = [1, 1.3];   // s de volta
     // o contra o relógio não termina: para 1 s depois de fechar a 2ª volta
     let fim = Infinity;
     for (; f < 60 * 400 && J.RACE.state !== 'done' && f < fim; f++) {
@@ -67,6 +68,8 @@ async function gravar(browser, arquivo, meiaVolta, relogio) {
       if (J.RACE.state === 'countdown') q.u = J.RACE.t < 1.6;
       else if (fase === 'cpu' || fase === 'cpu2') {
         q = cpu(S);
+        // a jornada 13 pede a 2ª volta mais rápida que a 1ª: na 1ª o gás alivia um instante
+        if (relogio && S.crossings === 1 && S.lapT > ALIVIO[0] && S.lapT < ALIVIO[1]) q.u = false;
         if (meiaVolta && fase === 'cpu' && S.crossings === 2 && S.progress > 0.01) fase = 'freia';
       } else if (fase === 'freia' || fase === 'freia2') {
         q.d = S.speed > 1;

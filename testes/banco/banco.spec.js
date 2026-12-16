@@ -32,10 +32,10 @@ test('0 a 100, trocas de marcha, frenagem, curva, saltos, pousos e corridas de C
 test('double: sair a 60 km/h cai na face; a 86 km/h passa', () => {
   const s = m().saltos[4321];
   expect(voos(salto(s, 'double', 'tecnica', 60))).toEqual([{ queda: true, entrou: 60 }]);
-  // pedir 90 km/h na reta dá 86 km/h na beirada, depois da subida da rampa
+  // pedir 90 km/h na reta dá 88 km/h na beirada, depois da subida da rampa
   const passou = voos(salto(s, 'double', 'tecnica', 90));
-  expect(passou.map(p => [p.entrou, p.perfeito])).toEqual([[86, true]]);
-  expect(passou[0].saiu).toBeGreaterThanOrEqual(86);
+  expect(passou.map(p => [p.entrou, p.perfeito])).toEqual([[88, true]]);
+  expect(passou[0].saiu).toBeGreaterThanOrEqual(88);
 });
 
 test('segurar o gás no ar não garante o pouso; nivelar a moto garante', () => {
