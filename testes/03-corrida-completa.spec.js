@@ -67,3 +67,27 @@ test('passar pela linha na contramão e cruzá-la de novo não vira volta', asyn
   expect(await j.visivel('#results')).toBe(true);
   expect(await j.texto('#resTable tr.me')).toBe('4ºP11:47.770:42.42');
 });
+
+// Parte de marchas do plano de pilotagem: a barra de marchas do painel mostra a marcha real
+// (5 marchas, trocas a 33, 52, 73 e 94 km/h no banco de medidas) e o conta-giros, o giro do motor.
+test('painel: a barra de marchas acompanha a marcha da moto e o conta-giros enche com o giro', async ({ abrir }) => {
+  const j = await abrir();
+  await j.codigo(4821);
+  await j.clicarTexto('optLaps', '2');
+  await j.largar();
+  await j.reproduzir(teclas);
+
+  await j.avancar(1000);                        // no portão, sem acelerar: 1ª marcha e marcha lenta
+  expect(await j.marchas()).toEqual({ acesas: 1, barras: 5, giro: 0.12 });
+  await j.avancar(1900);                        // 2,9 s: ainda no portão, segurando o acelerador
+  expect(await j.marchas()).toEqual({ acesas: 1, barras: 5, giro: 1 });
+
+  // depois da largada: km/h do velocímetro e barras acesas
+  const lido = [];
+  let t = 2900;
+  for (const ms of [3600, 3900, 4300, 5000]) {
+    await j.avancar(ms - t); t = ms;
+    lido.push([(await j.hud()).kmh, (await j.marchas()).acesas]);
+  }
+  expect(lido).toEqual([[33, 2], [52, 2], [71, 3], [94, 5]]);
+});
