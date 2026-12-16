@@ -32,6 +32,11 @@ function refreshMenu(){
   optGroup('optClima',CLIMAS.map((c,i)=>({val:i,label:c.nome})),climaAtual,
     v=>{applyClima(v);});
   elimNota();
+  optGroup('optAssist',[{val:false,label:'não'},{val:true,label:'sim'}],assistencia,
+    v=>{assistencia=v;refreshMenu();});
+  el('assistNota').textContent=assistencia
+    ? 'Com assistência: no ar o nariz se ajeita sozinho e os pousos perdoam.'
+    : 'Com técnica: no ar, acelerar baixa o nariz e frear levanta. Pouse no ângulo do chão.';
   el('diaNota').textContent='A pista de hoje é a #'+codigoDoDia()+', a mesma para todos.';
   el('ctrlHint').textContent=(pilotosDoModo().humanos>1)
     ? 'P1: W A S D · P2: setas · C e V trocam a câmera'

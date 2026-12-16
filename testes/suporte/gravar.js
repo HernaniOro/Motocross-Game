@@ -6,6 +6,9 @@
 //   p1-teclas.json: a corrida inteira.
 //   p1-teclas-contramao.json: a mesma corrida, mas logo depois da 1ª volta a moto para,
 //     dá meia-volta, cruza a linha de chegada na contramão, dá meia-volta de novo e segue.
+//   p1-teclas-relogio.json: duas voltas no contra o relógio, sem CPUs. As teclas da corrida não
+//     servem lá: sem as CPUs encostando, a moto sai um pouco de outro jeito de um salto, e com
+//     pousos que pedem técnica isso basta para cair e perder o resto da gravação.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -24,12 +27,13 @@ process.env.DIRT_LINE_HTML = copia;
 const { chromium } = require('@playwright/test');
 const { Jogo } = require('./jogo');
 
-async function gravar(browser, arquivo, meiaVolta) {
+async function gravar(browser, arquivo, meiaVolta, relogio) {
   const j = await Jogo.abrir(browser, { semente: 1 });
   await j.codigo(4821);
-  await j.clicarTexto('optLaps', '2');
+  if (relogio) await j.clicarTexto('optModo', 'Contra o relógio');
+  else await j.clicarTexto('optLaps', '2');
   await j.largar();
-  const r = await j.page.evaluate(meiaVolta => {
+  const r = await j.page.evaluate(([meiaVolta, relogio]) => {
     const J = window.__jogo, codes = { u: 'KeyW', d: 'KeyS', l: 'KeyA', r: 'KeyD' };
     const atual = { u: false, d: false, l: false, r: false }, ev = [];
     const quadroMs = 1000 / 60;
@@ -52,14 +56,20 @@ async function gravar(browser, arquivo, meiaVolta) {
     };
     // fases da meia-volta: cpu → freia → vira → contramao → freia2 → vira2 → cpu2
     let fase = 'cpu', f = 0;
-    for (; f < 60 * 400 && J.RACE.state !== 'done'; f++) {
+    const ALIVIO = [1, 1.3];   // s de volta
+    // o contra o relógio não termina: para 1 s depois de fechar a 2ª volta
+    let fim = Infinity;
+    for (; f < 60 * 400 && J.RACE.state !== 'done' && f < fim; f++) {
       const S = J.S;
+      if (relogio && S.crossings === 3 && fim === Infinity) fim = f + 60;
       const i = Math.round(S.progress * J.SAMP) % J.SAMP;
       const alinhada = Math.sin(S.yaw) * J.T[i].x + Math.cos(S.yaw) * J.T[i].z;  // 1 no sentido da pista, -1 na contramão
       let q = nada();
       if (J.RACE.state === 'countdown') q.u = J.RACE.t < 1.6;
       else if (fase === 'cpu' || fase === 'cpu2') {
         q = cpu(S);
+        // a jornada 13 pede a 2ª volta mais rápida que a 1ª: na 1ª o gás alivia um instante
+        if (relogio && S.crossings === 1 && S.lapT > ALIVIO[0] && S.lapT < ALIVIO[1]) q.u = false;
         if (meiaVolta && fase === 'cpu' && S.crossings === 2 && S.progress > 0.01) fase = 'freia';
       } else if (fase === 'freia' || fase === 'freia2') {
         q.d = S.speed > 1;
@@ -86,7 +96,7 @@ async function gravar(browser, arquivo, meiaVolta) {
       window.__passo(1, quadroMs);
     }
     return { ev, quadros: f, estado: J.RACE.state, fase };
-  }, meiaVolta);
+  }, [meiaVolta, relogio]);
   console.log(arquivo, 'quadros', r.quadros, 'estado', r.estado, 'fase', r.fase, 'eventos', r.ev.length);
   console.log(await j.texto('#resTable'));
   fs.writeFileSync(path.join(raiz, 'testes', 'dados', arquivo), JSON.stringify(r.ev));
@@ -99,6 +109,7 @@ async function gravar(browser, arquivo, meiaVolta) {
   });
   await gravar(browser, 'p1-teclas.json', false);
   await gravar(browser, 'p1-teclas-contramao.json', true);
+  await gravar(browser, 'p1-teclas-relogio.json', false, true);
   await browser.close();
   fs.rmSync(pasta, { recursive: true, force: true });
 })();

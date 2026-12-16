@@ -71,6 +71,7 @@
     <div class="optrow" data-modos="corrida eliminacao"><span>Adversários</span><div class="optgroup" id="optAI"></div></div>
     <div class="optrow" data-modos="corrida"><span>Voltas</span><div class="optgroup" id="optLaps"></div></div>
     <div class="optrow" data-modos="corrida relogio eliminacao"><span>Clima</span><div class="optgroup" id="optClima"></div></div>
+    <div class="optrow"><span>Assistência</span><div class="optgroup" id="optAssist"></div><p id="assistNota"></p></div>
     <div class="optrow" data-modos="relogio"><span>Hoje</span>
       <button id="diaGo" class="opt">Pista do dia</button>
       <button id="diaCopiar" class="opt">Copiar meu tempo</button>
@@ -88,7 +89,7 @@
       <input id="seedInput" type="text" inputmode="numeric" value="0000">
       <button id="seedGo" class="opt">Usar esta pista</button>
     </div>
-    <p id="ctrlHint" style="font-size:11px;color:rgba(244,240,230,.5);margin:14px 0 18px"></p>
+    <p id="ctrlHint" style="font-size:11px;color:rgba(244,240,230,.5);margin:6px 0 12px"></p>
     <div class="actions">
       <button id="go">Largar</button>
       <button id="newTrack" class="ghost">Gerar nova pista</button>
@@ -158,6 +159,7 @@
 <script src="fisica/cambio.js"></script>
 <script src="fisica/motor.js"></script>
 <script src="fisica/chao.js"></script>
+<script src="fisica/pouso.js"></script>
 <script src="fisica/ar.js"></script>
 <script src="fisica/fisica.js"></script>
 <script src="fisica/passo.js"></script>

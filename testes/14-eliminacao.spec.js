@@ -50,8 +50,8 @@ test('menu: sem linha Voltas, diz quantas voltas a corrida terá e não larga co
   await j.foto('menu-eliminacao.png');
 });
 
-// As teclas gravadas fazem duas voltas boas na pista 4821 e param: o P1 passa pelas duas
-// primeiras saídas e, parado na 3ª volta, é o último quando a CPU 44 a fecha.
+// As teclas gravadas fazem duas voltas na pista 4821 e param. O P1 passa pelas duas primeiras
+// saídas (a da CPU 44 e a da CPU 8) e, parado na 3ª volta, é o último quando a CPU 11 a fecha e vence.
 test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem das saídas', async ({ abrir }) => {
   const j = await abrir();
   await escolher(j);
@@ -59,22 +59,23 @@ test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem
   await j.reproduzir(teclas);
   expect(await painel(j)).toEqual({ volta: '1/3', posicao: '- de 4', sai: '-', eu: false });
 
-  await j.avancar(40000);                       // 40 s: 1ª volta, ninguém saiu
-  expect(await painel(j)).toEqual({ volta: '1/3', posicao: '2º de 4', sai: 'CPU 8', eu: false });
+  await j.avancar(40000);                       // 40 s: 1ª volta, ninguém saiu; a CPU 44 é a última
+  expect(await painel(j)).toEqual({ volta: '1/3', posicao: '3º de 4', sai: 'CPU 44', eu: false });
 
-  await j.avancar(5000);                        // 45 s: o líder fechou a 1ª volta e a CPU 8 saiu
-  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '2º de 4', sai: 'CPU 44', eu: false });
+  await j.avancar(8000);                        // 48 s: o líder fechou a 1ª volta e a CPU 44 saiu; o último agora é o P1
+  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '3º de 4', sai: 'P1', eu: true });
 
-  await j.avancar(30000);                       // 75 s: o P1 passou a CPU 44 e lidera; a CPU 11 é a última
-  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '1º de 4', sai: 'CPU 11', eu: false });
-
-  await j.avancar(10000);                       // 85 s: a CPU 11 saiu; o P1 parou e a CPU 44 o passou
-  expect(await painel(j)).toEqual({ volta: '3/3', posicao: '2º de 4', sai: 'P1', eu: true });
+  await j.avancar(39000);                       // 87 s: o P1 passou a CPU 8, que é quem sai agora
+  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '2º de 4', sai: 'CPU 8', eu: false });
   expect(await j.visivel('#elimAviso')).toBe(false);
 
-  await j.avancar(33000);                       // a CPU 44 fecha a 3ª volta: o P1 sai e ela vence
+  await j.avancar(1000);                        // 88 s: o líder fechou a 2ª volta e a CPU 8 saiu; o último de novo é o P1
+  expect(await j.texto('#toast')).toBe('CPU 8 ELIMINADO');
+  expect(await painel(j)).toEqual({ volta: '2/3', posicao: '2º de 4', sai: 'P1', eu: true });
+
+  await j.avancar(42000);                       // 130 s: a CPU 11 fecha a 3ª volta e vence; o P1 sai
   expect(await j.texto('#toast')).toBe('VOCÊ FOI ELIMINADO');
-  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 44');
+  expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 11');
   expect(await j.visivel('#elimAviso')).toBe(true);
   expect(await painel(j)).toEqual({ volta: '3/3', posicao: '2º · fora', sai: '-', eu: false });
 
@@ -82,10 +83,10 @@ test('3 CPUs, 3 voltas: uma saída a cada volta do líder e o resultado na ordem
   expect(await j.visivel('#results')).toBe(true);
   expect(await j.texto('#resTable')).toBe(
     'PilotoSaídaMelhor volta' +
-    '1ºCPU 44venceu em 1:53.880:37.22' +
-    '2ºP1saiu na volta 30:37.53' +
-    '3ºCPU 11saiu na volta 20:37.72' +
-    '4ºCPU 8saiu na volta 1--:--.--');
+    '1ºCPU 11venceu em 2:06.380:41.20' +
+    '2ºP1saiu na volta 30:41.87' +
+    '3ºCPU 8saiu na volta 20:41.87' +
+    '4ºCPU 44saiu na volta 1--:--.--');
   await j.foto('resultado-eliminacao.png');
 });
 
@@ -101,7 +102,7 @@ test('quem sai some da pista e do minimapa e assiste com a câmera no líder', a
   expect(await j.visivel('#elimAviso')).toBe(false);
   const parada = (await j.som()).ouvinte;
 
-  await j.avancar(4500);                        // 44,5 s: a CPU 11 fechou a volta meio segundo antes
+  await j.avancar(9000);                        // 49 s: a CPU 11 fechou a volta e já passou pela moto parada do P1
   expect(await j.texto('#toast')).toBe('VOCÊ FOI ELIMINADO');
   expect(await j.texto('#elimAviso')).toBe('Eliminado · câmera em CPU 11');
   expect(await j.visivel('#elimAviso')).toBe(true);
@@ -131,12 +132,12 @@ test('tela dividida: a metade de quem saiu passa a seguir o líder', async ({ ab
   await j.largar();
   await j.reproduzir(teclas);                   // só o P1 corre; o P2 fica na largada
 
-  await j.avancar(40000);
+  await j.avancar(40000);                       // o P1 lidera
   expect(await paineis(j)).toEqual([
     { nome: 'P1', pos: '1º', volta: 'V1/3' },
     { nome: 'P2', pos: '4º', volta: 'V1/3' }]);
 
-  await j.avancar(6000);                        // 46 s: o P1 fechou a 1ª volta na frente
+  await j.avancar(7500);                        // 47,5 s: o líder, o P1, fechou a 1ª volta
   expect(await j.texto('#toast')).toBe('P2 ELIMINADO');
   expect(await paineis(j)).toEqual([
     { nome: 'P1', pos: '1º', volta: 'V2/3' },
@@ -180,7 +181,7 @@ test('sala online: o anfitrião decide as saídas e as duas telas mostram o mesm
   expect(await conv.centroDaCor(AZUL_P2)).not.toBeNull();
   expect(await host.centroDaCor(AZUL_P2)).not.toBeNull();
 
-  await andar(5000);                            // 45 s: o líder fechou a 1ª volta
+  await andar(8000);                            // 48 s: o líder fechou a 1ª volta
   expect(await host.texto('#toast')).toBe('P2 ELIMINADO');
   expect(await conv.texto('#toast')).toBe('VOCÊ FOI ELIMINADO');
   expect(await conv.visivel('#elimAviso')).toBe(true);
@@ -188,15 +189,15 @@ test('sala online: o anfitrião decide as saídas e as duas telas mostram o mesm
   expect(await conv.centroDaCor(AZUL_P2)).toBeNull();
   expect(await host.centroDaCor(AZUL_P2)).toBeNull();
 
-  await andar(80000);                           // a CPU 44 fecha a 3ª volta e vence
+  await andar(89000);                           // a CPU 44 fecha a 3ª volta e vence
   expect(await host.visivel('#results')).toBe(true);
   expect(await conv.visivel('#results')).toBe(true);
   const tabela = await host.texto('#resTable');
   expect(tabela).toBe(
     'PilotoSaídaMelhor volta' +
-    '1ºCPU 44venceu em 1:54.050:37.35' +
-    '2ºP1saiu na volta 30:38.02' +
-    '3ºCPU 8saiu na volta 20:39.65' +
+    '1ºCPU 44venceu em 2:05.630:40.90' +
+    '2ºCPU 8saiu na volta 30:41.74' +
+    '3ºP1saiu na volta 20:43.61' +
     '4ºP2saiu na volta 1--:--.--');
   expect(await conv.texto('#resTable')).toBe(tabela);
 });

@@ -1,15 +1,18 @@
 // Banco de medidas: roda a física do jogo no Node, sem navegador, e mede o que o
 // piloto sente: aceleração, trocas de marcha, velocidade máxima, frenagem, raio e força de curva,
-// saltos por velocidade e pousos. Uso: node testes/banco/medir.js [semente...]
+// saltos por velocidade, pousos, giro no ar, pré-carga e corridas só de CPUs.
+// Uso: node testes/banco/medir.js [semente...]
 const { carregar, novoPiloto } = require('./carregar');
 
 const DT = 1 / 120;
 const PISTAS = [4321, 1234, 5678, 8888];
 const arred = (v, c = 2) => +v.toFixed(c);
 
-// A moto do banco e o que a põe num ponto do mundo, numa pista montada ou no chão plano.
-function bancada(raiz) {
+// A moto do banco e o que a põe num ponto do mundo, numa pista montada ou no chão plano,
+// com a Assistência do menu ligada ou não.
+function bancada(raiz, assistencia = false) {
   const A = carregar(raiz);
+  A.setAssistencia(assistencia);
   const rd = novoPiloto(A);
   function parar(x, z, yaw, v) {
     rd.pos.set(x, A.terrainH(x, z), z); rd.yaw = yaw; rd.speed = v; rd.vy = 0; rd.pitch = 0; rd.roll = 0;
@@ -29,8 +32,9 @@ function bancada(raiz) {
   return { A, rd, parar, guidao, montarPista, chaoPlano };
 }
 
-function medir(raiz, sementes = PISTAS) {
-  const { A, rd, parar, guidao, montarPista, chaoPlano } = bancada(raiz);
+// Com assistencia, mede só os saltos (gás, nada e freio no ar) com a Assistência do menu ligada.
+function medir(raiz, sementes = PISTAS, assistencia = false) {
+  const { A, rd, parar, guidao, montarPista, chaoPlano } = bancada(raiz, assistencia);
   function aceleracao(pista) {
     chaoPlano(pista); parar(0, -240, 0, 0);   // 480 m de reta até a borda do mundo
     const r = { t50: null, t100: null, topo: 0, trocas: [] };
@@ -63,32 +67,38 @@ function medir(raiz, sementes = PISTAS) {
     return linhas;
   }
 
+  // vira o guidão para a moto seguir o eixo da pista; devolve a amostra mais próxima
+  function seguirAPista() {
+    const ns = A.nearestSample(rd.pos.x, rd.pos.z, 2);
+    if (ns) {
+      let d = Math.atan2(A.T[ns.i].x, A.T[ns.i].z) - rd.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      guidao(Math.max(-1, Math.min(1, -d * 4 - ns.lat * 0.15)));
+    }
+    return ns;
+  }
   function saltos(semente) {
     montarPista(semente);
     const { P, T, dsm, SAMP } = A, vistos = {}, saida = [];
     for (const f of A.features) {
       if (vistos[f.type]) continue; vistos[f.type] = 1;
-      for (const ar of ['gas', 'none', 'brake']) for (const kmh of [30, 40, 50, 60, 70, 80, 90, 100, 110]) {
+      for (const ar of assistencia ? ['gas', 'none', 'brake'] : ['gas', 'none', 'brake', 'tecnica']) for (const kmh of [30, 40, 50, 60, 70, 80, 90, 100, 110]) {
         const i = (f.i0 - Math.round(30 / dsm) + SAMP) % SAMP;
         parar(P[i].x, P[i].z, Math.atan2(T[i].x, T[i].z), kmh / 3.6);
         const alvo = kmh / 3.6; let t = 0, voo = null, caiu = false; const pousos = [];
         for (let n = 0; n < 960; n++) {
-          const ns = A.nearestSample(rd.pos.x, rd.pos.z, 2);
-          if (ns) {
-            let d = Math.atan2(T[ns.i].x, T[ns.i].z) - rd.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
-            guidao(Math.max(-1, Math.min(1, -d * 4 - ns.lat * 0.15)));
-          }
+          const ns = seguirAPista();
           if (rd.grounded) { rd.throttle = rd.speed < alvo ? 1 : 0; rd.brake = rd.speed > alvo + 1 ? 1 : 0; }
+          else if (ar === 'tecnica') A.aiNoAr(rd);
           else { rd.throttle = ar === 'gas' ? 1 : 0; rd.brake = ar === 'brake' ? 1 : 0; }
           const estavaNoChao = rd.grounded, fw = { x: Math.sin(rd.yaw), z: Math.cos(rd.yaw) };
           A.physics(rd, DT); t += DT;
           if (rd.crashed) { caiu = true; pousos.push({ queda: true, entrou: voo ? arred(voo.v * 3.6, 0) : 0 }); break; }
-          if (estavaNoChao && !rd.grounded) voo = { t0: t, v: rd.speed };
+          if (estavaNoChao && !rd.grounded) voo = { t0: t, v: rd.speed, sobe: rd.vy };
           if (voo && !estavaNoChao && rd.grounded) {
             const g = A.terrainH(rd.pos.x, rd.pos.z), ah = A.terrainH(rd.pos.x + fw.x * 3.2, rd.pos.z + fw.z * 3.2);
             const mis = Math.abs(rd.pitch - Math.atan((ah - g) / 3.2));
-            pousos.push({ ar: arred(t - voo.t0), graus: arred(mis * 57.3, 1), perfeito: (t - voo.t0) > 0.55 && mis < 0.2,
-              entrou: arred(voo.v * 3.6, 0), saiu: arred(rd.speed * 3.6, 0) });
+            pousos.push({ ar: arred(t - voo.t0), graus: arred(mis * 57.3, 1), perfeito: (t - voo.t0) > 0.55 && mis * 57.3 <= 6,
+              entrou: arred(voo.v * 3.6, 0), sobe: arred(voo.sobe, 1), saiu: arred(rd.speed * 3.6, 0) });
             voo = null;
           }
           const prog = ((ns ? ns.i : 0) - f.i0 + SAMP) % SAMP * dsm;
@@ -100,15 +110,102 @@ function medir(raiz, sementes = PISTAS) {
     return saida;
   }
 
+  // Pouso no chão plano a 72 km/h: a moto chega com `graus` de nariz para cima, descendo a
+  // `pancada` m/s, depois de cair `altura` m. Diz se caiu e com que velocidade saiu.
+  function pousar(graus, pancada, altura) {
+    chaoPlano(true); parar(0, 0, 0, 20);
+    rd.grounded = false; rd.pos.y = 0.01; rd.vy = -pancada; rd.pitch = graus * Math.PI / 180;
+    rd.airTime = 1; rd.airPeak = altura;
+    for (let n = 0; n < 12 && !rd.grounded && !rd.crashed; n++) A.physics(rd, DT);
+    return { graus, pancada, altura, caiu: rd.crashed, saiu: rd.crashed ? 0 : arred(rd.speed * 3.6, 1) };
+  }
+  function pousos() {
+    return [pousar(0, 6, 1), pousar(5, 6, 1), pousar(13, 6, 1), pousar(20, 6, 1), pousar(25, 6, 1), pousar(25, 10, 1),
+      pousar(0, 12, 4), pousar(8, 12, 4), pousar(12, 12, 4)];
+  }
+  // Giro do nariz no ar, em rad/s (+ é nariz para baixo), com a tecla segurada, medido
+  // em 0,2 s a partir de `de` s de voo (0,7 s: as teclas já giram a moto por inteiro).
+  function giro(gas, freio, corpo, de = 0.7) {
+    chaoPlano(true); parar(0, 0, 0, 20);
+    rd.grounded = false; rd.pos.y = 60; rd.airPeak = 60; rd.throttle = gas; rd.brake = freio; rd.lean = corpo;
+    const n0 = Math.round(de * 120); let p0 = 0;
+    for (let n = 1; n <= n0 + 24; n++) { A.physics(rd, DT); if (n === n0) p0 = rd.pitch; }
+    const r = arred((p0 - rd.pitch) / 0.2);
+    rd.lean = 0;
+    return r;
+  }
+  // Altura do salto do primeiro tabletop a 60 km/h, sem tocar em nada no ar, com o corpo
+  // no meio (0) ou todo para trás (-1) na beirada: metros acima do ponto de onde a moto saiu.
+  function alturaDoSalto(corpo) {
+    A.buildHeightmap();   // as medidas no plano zeram o mapa de altura
+    const { P, T, dsm, SAMP } = A, f = A.features.find(x => x.type === 'tabletop');
+    const i = (f.i0 - Math.round(30 / dsm) + SAMP) % SAMP;
+    parar(P[i].x, P[i].z, Math.atan2(T[i].x, T[i].z), 60 / 3.6);
+    rd.lean = corpo;
+    let saiuDe = null, pico = 0;
+    for (let n = 0; n < 600; n++) {
+      seguirAPista();
+      rd.throttle = rd.grounded && rd.speed < 60 / 3.6 ? 1 : 0;
+      const noChao = rd.grounded;
+      A.physics(rd, DT);
+      if (noChao && !rd.grounded) saiuDe = rd.pos.y;
+      if (saiuDe !== null && !rd.grounded) pico = Math.max(pico, rd.pos.y - saiuDe);
+      if (rd.grounded && pico > 1) break;
+    }
+    rd.lean = 0;
+    return arred(pico);
+  }
+  // Corrida de 3 voltas só com as 5 CPUs do jogo (mesmas habilidades e grade de largada),
+  // a 60 quadros por segundo: quantas terminam, quantas quedas e o tempo da mais rápida.
+  function corridaDeCpus(semente) {
+    montarPista(semente);
+    const { P, T, dsm, SAMP } = A, cpus = [];
+    for (let i = 1; i <= 5; i++) {
+      const r = novoPiloto(A); r.human = false; r.skill = 0.80 + ((i * 37) % 5) * 0.045;
+      const fila = Math.floor(i / 2), lado = i % 2 === 0 ? -1 : 1;
+      const idx = (SAMP - Math.round((13 + fila * 8) / dsm) + SAMP * 2) % SAMP;
+      const x = P[idx].x + T[idx].rx * lado * 2.3, z = P[idx].z + T[idx].rz * lado * 2.3;
+      r.pos.set(x, A.terrainH(x, z), z); r.yaw = Math.atan2(T[idx].x, T[idx].z);
+      r.smoothG = r.prevSmoothG = r.pos.y; r.progress = r.prevProgress = idx / SAMP; r.lastIdx = idx;
+      r.aiLine = (i - 3) * 0.2; r.aiTimer = i * 0.4;
+      r.quedas = 0; r.caida = false; r.fim = null;
+      cpus.push(r);
+    }
+    // como no jogo: a CPU olha as outras motos, e o contato entre elas vem depois de cada passo
+    let t = 0;
+    for (let n = 0; n < 60 * 300 && cpus.some(r => r.fim === null); n++) {
+      t += 1 / 60; A.RACE.since = t;
+      const correndo = cpus.filter(r => r.fim === null);
+      A.setRiders(correndo);
+      for (const r of correndo) A.aiControl(r, 1 / 60);
+      for (let p = 0; p < 2; p++) {
+        for (const r of correndo) A.physics(r, DT);
+        A.contatoEntreMotos(correndo, DT);
+      }
+      for (const r of correndo) {
+        if (r.crashed && !r.caida) r.quedas++;
+        r.caida = r.crashed;
+        if (r.crossings >= 4) r.fim = t;   // a 1ª passagem pela linha é a da largada
+      }
+    }
+    const fins = cpus.filter(r => r.fim !== null).map(r => r.fim);
+    return { terminaram: fins.length, quedas: cpus.reduce((q, r) => q + r.quedas, 0), melhor: fins.length ? arred(Math.min(...fins), 1) : null };
+  }
+
+  if (assistencia) return { saltos: Object.fromEntries(sementes.map(s => [s, saltos(s)])) };
   // o chão plano precisa de uma pista montada para o progresso da volta existir
   montarPista(sementes[0]);
   const plano = {
     pista: aceleracao(true), fora: aceleracao(false), frenagem: frenagem(),
     curvaNaPista: curvas(true), curvaForaDaPista: curvas(false),
   };
-  const porPista = {};
-  for (const s of sementes) porPista[s] = saltos(s);
-  return { plano, saltos: porPista };
+  plano.pousos = pousos();
+  plano.giro = { gas: giro(1, 0, 0), freio: giro(0, 1, 0), nada: giro(0, 0, 0), corpoParaFrente: giro(0, 0, 1),
+    gasMaisTarde: giro(1, 0, 0, 0.9) };
+  plano.alturaDoSalto = { corpoNoMeio: alturaDoSalto(0), corpoParaTras: alturaDoSalto(-1) };
+  const porPista = {}, cpus = {};
+  for (const s of sementes) { porPista[s] = saltos(s); cpus[s] = corridaDeCpus(s); }
+  return { plano, saltos: porPista, cpus };
 }
 
 // Tempo que o guidão leva para chegar a 90% quando o jogador o vira de uma vez, com o
@@ -172,5 +269,7 @@ function forcaDoMotor(marcha, giro, raiz) {
 module.exports = { medir, tempoDoGuidao, semTeclas, giroNoAr, forcaDoMotor, PISTAS };
 if (require.main === module) {
   const sementes = process.argv.slice(2).map(Number);
-  console.log(JSON.stringify(medir(undefined, sementes.length ? sementes : PISTAS), null, 1));
+  const m = medir(undefined, sementes.length ? sementes : PISTAS);
+  m.comAssistencia = medir(undefined, [PISTAS[0]], true);
+  console.log(JSON.stringify(m, null, 1));
 }
