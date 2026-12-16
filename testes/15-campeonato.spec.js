@@ -168,8 +168,8 @@ test('campeonato de 3 etapas: pontos por etapa, parar na etapa 2, recarregar, co
   expect(await j.texto('#modoValor')).toBe('1/3');
   expect.soft(await tela(j)).toEqual({
     titulo: 'Etapa 1 de 3', sub: 'Campeonato #4821 · pista #8394 · Nublado',
-    corrida: 'PilotoTempoPontos' + '1ºCPU 441:15.03+25' + '2ºCPU 111:16.98+22' + '3ºCPU 81:18.45+20' + '4ºP12:43.25+18',
-    extra: 'Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 44251' + '2ºCPU 11220' + '3ºCPU 8200' + '4ºP1180',
+    corrida: 'PilotoTempoPontos' + '1ºCPU 111:16.57+25' + '2ºCPU 441:17.37+22' + '3ºCPU 81:18.00+20' + '4ºP12:43.25+18',
+    extra: 'Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 11251' + '2ºCPU 44220' + '3ºCPU 8200' + '4ºP1180',
     botao: 'Próxima etapa',
   });
   await j.foto('etapa-1.png');
@@ -201,25 +201,26 @@ test('campeonato de 3 etapas: pontos por etapa, parar na etapa 2, recarregar, co
   expect(await j.texto('#modoValor')).toBe('2/3');
   expect.soft(await tela(j)).toEqual({
     titulo: 'Etapa 2 de 3', sub: 'Campeonato #4821 · pista #8126 · Nublado',
-    corrida: 'PilotoTempoPontos' + '1ºCPU 441:13.63+25' + '2ºCPU 111:17.30+22' + '3ºCPU 81:18.18+20' + '4ºP12:53.52+18',
-    extra: 'Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 44502' + '2ºCPU 11440' + '3ºCPU 8400' + '4ºP1360',
+    corrida: 'PilotoTempoPontos' + '1ºCPU 441:13.00+25' + '2ºCPU 111:16.18+22' + '3ºCPU 81:17.52+20' + '4ºP12:53.52+18',
+    // CPU 44 e CPU 11 empatam em 47 pontos, 1 vitória e 1 2º lugar cada: desempata a etapa 2, que a CPU 44 venceu
+    extra: 'Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 44471' + '2ºCPU 11471' + '3ºCPU 8400' + '4ºP1360',
     botao: 'Próxima etapa',
   });
 
   await correr(j, '#resAgain');
   expect.soft(await tela(j)).toEqual({
     titulo: 'Etapa 3 de 3', sub: 'Campeonato #4821 · pista #1258 · Sol alto',
-    corrida: 'PilotoTempoPontos' + '1ºCPU 441:17.10+25' + '2ºCPU 111:17.98+22' + '3ºCPU 81:18.90+20' + '4ºP12:52.22+18',
-    // três vitórias da CPU 44 (3 x 25), três 2ºs da CPU 11 (3 x 22), três 3ºs da CPU 8 (3 x 20), três 4ºs do P1 (3 x 18)
-    extra: 'Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 44753' + '2ºCPU 11660' + '3ºCPU 8600' + '4ºP1540',
+    corrida: 'PilotoTempoPontos' + '1ºCPU 441:17.28+25' + '2ºCPU 111:18.08+22' + '3ºCPU 81:18.85+20' + '4ºP12:52.22+18',
+    // CPU 44: 22 + 25 + 25; CPU 11: 25 + 22 + 22; três 3ºs da CPU 8 (3 x 20), três 4ºs do P1 (3 x 18)
+    extra: 'Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 44722' + '2ºCPU 11691' + '3ºCPU 8600' + '4ºP1540',
     botao: 'Ver o pódio',
   });
 
   await j.clicar('#resAgain');
   expect.soft(await tela(j)).toEqual({
     titulo: 'Campeão: CPU 44', sub: 'Campeonato #4821 · 3 etapas de 1 bateria', corrida: '',
-    extra: '2ºCPU 1166 pts' + '1ºCPU 4475 pts' + '3ºCPU 860 pts' +
-      'Classificação final' + 'PilotoPontosVitórias' + '1ºCPU 44753' + '2ºCPU 11660' + '3ºCPU 8600' + '4ºP1540',
+    extra: '2ºCPU 1169 pts' + '1ºCPU 4472 pts' + '3ºCPU 860 pts' +
+      'Classificação final' + 'PilotoPontosVitórias' + '1ºCPU 44722' + '2ºCPU 11691' + '3ºCPU 8600' + '4ºP1540',
     botao: null,
   });
   await j.foto('campeao.png');
@@ -285,7 +286,7 @@ test('armazenamento bloqueado: o campeonato corre e pontua, só não há o que c
   await escolherCampeonato(j, 4821);
   await correr(j, '#go');
   const t = await tela(j);
-  expect(t.extra).toBe('Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 44251' + '2ºCPU 11220' + '3ºCPU 8200' + '4ºP1180');
+  expect(t.extra).toBe('Classificação do campeonato' + 'PilotoPontosVitórias' + '1ºCPU 11251' + '2ºCPU 44220' + '3ºCPU 8200' + '4ºP1180');
   expect(t.botao).toBe('Próxima etapa');
   await j.clicar('#resMenu');
   expect(await continuar(j)).toBe('Continuar campeonato · etapa 2 de 3');   // na memória, enquanto a página vive
